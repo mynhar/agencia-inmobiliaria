@@ -1123,7 +1123,7 @@ window.I18N_DICT = {
   "Nouvelle facture": ["New invoice", "Nueva factura"],
   "N°, client, libellé…": ["No., client, description…", "N.º, cliente, concepto…"],
   "Objets": ["Properties", "Objetos"],
-  "Ordre de virement de": ["Transfer order from", "Orden de transferencia de"],
+  "Ordre de virement de": ["Transfer order for", "Orden de transferencia de"],
   "ou client hors fichier": ["or client not in directory", "o cliente fuera de la base de datos"],
   "ouvertes · TVA": ["open · VAT", "pendientes · IVA"],
   "p. ex. Commission vente · Villa Horizon": ["e.g. Sales commission · Villa Horizon", "p. ej. Comisión de venta · Villa Horizon"],
@@ -1513,7 +1513,7 @@ window.I18N_DICT = {
   "Électricité des parties communes": ["Common area electricity", "Electricidad de áreas comunes"],
 
   // ── Back-office · Gérance | Back-office · Facturation & comptabilité ──
-  "Dû": ["Due", "Debido"],
+  "Dû": ["Due", "Adeudado"],
   "Encaissé": ["Collected", "Cobrado"],
   "Envoyer": ["Send", "Enviar"],
   "Envoyer le rappel": ["Send the reminder", "Enviar el recordatorio"],
