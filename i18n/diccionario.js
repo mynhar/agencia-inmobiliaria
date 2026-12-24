@@ -4082,4 +4082,9 @@ window.I18N_DICT = {
   "l’assemblée générale ordinaire": ["the ordinary general meeting", "la asamblea general ordinaria"],
   "l’assemblée générale extraordinaire": ["the extraordinary general meeting", "la asamblea general extraordinaria"],
   "{0} points": ["{0} items", "{0} puntos"],
+
+  // liquidación de gastos: el motor parte el subtítulo en « – », así que cada mitad del período necesita su clave
+  "période du 1er juillet {0}": ["period from 1 July {0}", "periodo del 1 de julio de {0}"],
+  "30 juin {0}": ["30 June {0}", "30 de junio de {0}"],
+  "{0} m² sur {1} m²": ["{0} m² out of {1} m²", "{0} m² de {1} m²"],
 };
