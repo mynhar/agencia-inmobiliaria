@@ -2379,6 +2379,7 @@ h2.sec .r{margin-left:auto;display:flex;gap:6px;font-family:var(--font)}
   const lease = id => S.leases.find(l => l.id === id);
   const roleLabel = r => (ROLES[r] || {}).label || r;
   const staff = () => S.employees.filter(e => e.role !== 'ouvrier');
+  const edlName = kind => 'État des lieux ' + (kind === 'Entrée' ? 'd’' : 'de ') + String(kind || '').toLowerCase();
   const propLabel = (pid, lid) => { const p = prop(pid); if (!p) return '—'; const l = lid ? lot(pid, lid) : null; return p.name + (l ? ' · ' + l.label : ''); };
   const contactName = id => { const c = contact(id); return c ? c.name : '—'; };
   const statusOf = (pid, lid) => { const p = prop(pid); if (!p) return ''; const l = lid ? lot(pid, lid) : null; return l ? l.status : p.status; };
@@ -2508,7 +2509,7 @@ h2.sec .r{margin-left:auto;display:flex;gap:6px;font-family:var(--font)}
   }
   function saveInspection(id, patch, sign = false) {
     const i = S.inspections.find(x => x.id === id); if (!i) return; Object.assign(i, patch);
-    if (sign) { i.status = 'Signé'; i.signedAt = today(); log('État des lieux de ' + i.kind.toLowerCase() + ' signé · ' + propLabel(i.propertyId, i.lotId), 'location');
+    if (sign) { i.status = 'Signé'; i.signedAt = today(); log(edlName(i.kind) + ' signé · ' + propLabel(i.propertyId, i.lotId), 'location');
       if (i.kind === 'Sortie') { const l = lease(i.leaseId); if (l) { l.status = 'Terminé'; const lo = l.lotId ? lot(l.propertyId, l.lotId) : null; if (lo && lo.status === 'Loué') { lo.status = 'À louer'; lo.tenantId = null; emit('property', { id: l.propertyId, lotId: l.lotId, status: 'À louer' }); } } } }
     else if (i.status === 'Planifié') i.status = 'En cours';
     save(); emit('inspection', { id });
@@ -2686,7 +2687,7 @@ h2.sec .r{margin-left:auto;display:flex;gap:6px;font-family:var(--font)}
   window.VX = {
     get S() { return S; }, KEY, load, save, reset, on, emit, seed, plans,
     ROLES, STATUS, ROOM_TYPES, PORTALS, STAGES, PROBA,
-    emp, prop, contact, lot, lease, roleLabel, staff, propLabel, contactName, statusOf, priceOf, nextNo, tvaRate,
+    emp, prop, contact, lot, lease, roleLabel, staff, propLabel, edlName, contactName, statusOf, priceOf, nextNo, tvaRate,
     upsert, remove, log, setPropertyStatus, addProperty, addVisit, setVisit, addOffer, setOfferStatus, setSaleStage, markSold,
     addApplication, setApplication, signLease, saveInspection, payRent, remindRent, addTicket, setTicket, validateQuote, signMandate, payInvoice, togglePortal,
     invHT, invTTC, geranceFee, occupancy, rentStats, pipeline, matchScore, matches, pending, alerts, dayPlan, segLabel, TRAVEL,
@@ -3370,7 +3371,7 @@ h2.sec .r{margin-left:auto;display:flex;gap:6px;font-family:var(--font)}
     S.mandates.filter(m => m.status === 'À signer').forEach(m => out.push({ ic: 'contract', cls: 'amber', t: 'Mandat à signer · ' + m.type, s: VX.propLabel(m.propertyId, m.lotId) + ' · ' + VX.contactName(m.ownerId), act: [['Signé', () => VX.signMandate(m.id)], ['Ouvrir', () => APP.open('mandats', { id: m.id })]] }));
     S.tickets.filter(t => t.quote && t.quote.status === 'À valider').forEach(t => out.push({ ic: 'invoice', cls: 'amber', t: 'Devis à valider · ' + chf(t.quote.amount), s: t.title + ' · ' + VX.contactName(t.artisanId), act: [['Valider', () => VX.validateQuote(t.id, true)], ['Ouvrir', () => APP.open('interventions', { id: t.id })]] }));
     S.rents.filter(r => r.status === 'En retard').forEach(r => { const l = VX.lease(r.leaseId); out.push({ ic: 'coins', cls: 'red', t: 'Loyer impayé · ' + VX.contactName(l.tenantId), s: U.fmtMonth(r.month) + ' · ' + chf(r.amount - r.paid) + ' · ' + (r.reminders || []).length + ' rappel(s)', act: [['Relancer', () => { VX.remindRent(r.id); UI.toast('Rappel envoyé', VX.contactName(l.tenantId) + ' · rappel n° ' + r.reminders.length, 'ok', 'mail'); }], ['Encaisser', () => VX.payRent(r.id)]] }); });
-    S.inspections.filter(i => i.date === today() && i.status !== 'Signé').forEach(i => out.push({ ic: 'door', cls: '', t: 'État des lieux de ' + i.kind.toLowerCase() + (i.start ? ' · ' + U.fmtTime(i.start) : ''), s: VX.propLabel(i.propertyId, i.lotId) + ' · ' + BO.empName(i.agentId), act: [['Ouvrir', () => APP.open('location', { tab: 'edl', id: i.id })]] }));
+    S.inspections.filter(i => i.date === today() && i.status !== 'Signé').forEach(i => out.push({ ic: 'door', cls: '', t: VX.edlName(i.kind) + (i.start ? ' · ' + U.fmtTime(i.start) : ''), s: VX.propLabel(i.propertyId, i.lotId) + ' · ' + BO.empName(i.agentId), act: [['Ouvrir', () => APP.open('location', { tab: 'edl', id: i.id })]] }));
     S.todos.filter(t => !t.done && t.due <= today()).forEach(t => out.push({ ic: 'check', cls: '', t: t.title, s: (t.propertyId ? VX.propLabel(t.propertyId) + ' · ' : '') + BO.empName(t.by), act: [['Fait', () => { t.done = true; VX.save(); VX.emit('todo', { id: t.id }); UI.toast('Tâche terminée', t.title, 'ok', 'check'); }]] }));
     return out;
   }
@@ -5476,9 +5477,9 @@ Le dossier complet (plans, certificat CECB®, extrait du registre foncier) est �
     ], values: { leaseId: pre.leaseId || '', kind: pre.kind || 'Entrée', agentId: 'e6', date: pre.date || today(), time: '10:00' }, submit: 'Créer',
     onSubmit: v => {
       const l = VX.lease(v.leaseId); const [h, m] = v.time.split(':').map(Number);
-      if (VX.S.inspections.some(i => i.leaseId === l.id && i.kind === v.kind && i.status !== 'Signé')) { UI.toast('Déjà planifié', 'Un état des lieux de ' + v.kind.toLowerCase() + ' est déjà ouvert pour ce bail.', 'warn', 'door'); return false; }
+      if (VX.S.inspections.some(i => i.leaseId === l.id && i.kind === v.kind && i.status !== 'Signé')) { UI.toast('Déjà planifié', 'Un ' + VX.edlName(v.kind).toLowerCase() + ' est déjà ouvert pour ce bail.', 'warn', 'door'); return false; }
       const i = VX.upsert('inspections', { id: U.uid('i'), leaseId: l.id, propertyId: l.propertyId, lotId: l.lotId, kind: v.kind, date: v.date, start: h * 60 + m, status: 'Planifié', agentId: v.agentId, rooms: [], keys: 0, meters: { elec: '', eau: '' }, note: '' }, 'inspection');
-      VX.log('État des lieux de ' + v.kind.toLowerCase() + ' planifié · ' + VX.propLabel(l.propertyId, l.lotId) + ' · ' + U.fmtDate(v.date), 'location'); VX.save();
+      VX.log(VX.edlName(v.kind) + ' planifié · ' + VX.propLabel(l.propertyId, l.lotId) + ' · ' + U.fmtDate(v.date), 'location'); VX.save();
       UI.toast('État des lieux créé', VX.propLabel(l.propertyId, l.lotId) + ' · ' + BO.date(v.date), 'ok', 'door');
       BO.closeDrawer(); openEdl(i.id);
     } });
@@ -5505,7 +5506,7 @@ Le dossier complet (plans, certificat CECB®, extrait du registre foncier) est �
         <textarea class="inp loc-note" rows="1" placeholder="Observations (taches, rayures, éléments manquants…)" ${ro ? 'disabled' : ''} data-note="${ri}">${esc(r.note || '')}</textarea>
       </section>`;
     };
-    el.innerHTML = `<div class="bo-page">${BO.head(`État des lieux de ${esc(i.kind.toLowerCase())} <em>${esc(lo ? lo.label : p.name)}</em>`,
+    el.innerHTML = `<div class="bo-page">${BO.head(`${esc(VX.edlName(i.kind))} <em>${esc(lo ? lo.label : p.name)}</em>`,
       `${esc(VX.propLabel(i.propertyId, i.lotId))} · ${esc(t ? t.name : '—')} · ${esc(BO.dateL(i.date))}${i.start ? ' à ' + U.fmtTime(i.start) : ''} · ${esc(agent ? agent.name : '')}`,
       `${UI.statusChip(i.status)}${d.dirty && !ro ? '<span class="chip amber nodot">Modifications non enregistrées</span>' : ''}<button class="btn" data-e="print">${UI.icon('print', 15)}PV</button>${ro ? '' : `<button class="btn" data-e="save">${UI.icon('check', 15)}Enregistrer</button><button class="btn pri" data-e="sign">${UI.icon('pen', 15)}Signer l’état des lieux</button>`}`,
       BO.crumb([['Location', 'location'], ['États des lieux', 'location::edl'], [i.kind + ' · ' + (lo ? lo.label : p.name)]]))}
@@ -5565,7 +5566,7 @@ Le dossier complet (plans, certificat CECB®, extrait du registre foncier) est �
   }
   function edlPvHtml(i, d) {
     const l = VX.lease(i.leaseId), t = l ? VX.contact(l.tenantId) : null, out = i.kind === 'Sortie', f = out ? feesOf(i, d) : null;
-    return `<div class="lg-doc">${BO.lgDocHead('Procès-verbal', 'État des lieux de ' + esc(i.kind.toLowerCase()), `${esc(VX.propLabel(i.propertyId, i.lotId))} · ${esc(t ? t.name : '')} · ${esc(fmtCH(i.date))} · bail ${esc(l ? l.no : '')}`)}
+    return `<div class="lg-doc">${BO.lgDocHead('Procès-verbal d’état des lieux', esc(VX.edlName(i.kind)), `${esc(VX.propLabel(i.propertyId, i.lotId))} · ${esc(t ? t.name : '')} · ${esc(fmtCH(i.date))} · bail ${esc(l ? l.no : '')}`)}
       ${d.rooms.map(r => `<div class="lg-doc-sec"><h4>${esc(r.n)} <small>${U.num(r.a, 1)} m²</small></h4><table class="lg-doc-tbl">${r.items.map(it => `<tr><td>${esc(it.k)}</td><td>${it.r ? esc(RL[it.r]) : '—'}</td></tr>`).join('')}</table>${r.note ? `<p class="xs-t">${esc(r.note)}</p>` : ''}</div>`).join('')}
       <div class="lg-doc-sec"><h4>Compteurs & clés</h4><p>Électricité : ${esc(d.meters.elec || '—')} kWh · Eau : ${esc(d.meters.eau || '—')} m³ · ${d.keys} clé(s) remise(s)</p>${d.note ? `<p>${esc(d.note)}</p>` : ''}</div>
       ${out ? `<div class="lg-doc-sec lg-doc-box"><h4>Frais imputables (indicatif)</h4><table class="lg-doc-tbl">${f.lines.map(x => `<tr><td>${esc(x.room)} · ${esc(x.k)}</td><td>${esc(chf(x.amount))}</td></tr>`).join('') || '<tr><td>Aucun dégât imputable</td><td>—</td></tr>'}<tr class="tot"><td>Total</td><td>${esc(chf(f.total))}</td></tr></table></div>` : ''}

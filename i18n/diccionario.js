@@ -1952,7 +1952,7 @@ window.I18N_DICT = {
   "Résiliation ·": ["Termination ·", "Rescisión ·"],
   "Résiliation · {0}": ["Termination · {0}", "Rescisión · {0}"],
   "Résiliés": ["Terminated", "Rescindidos"],
-  "Sanitaires & robinetterie": ["Sanitary & taps", "Sanitarios y grifería"],
+  "Sanitaires & robinetterie": ["Sanitary fixtures & taps", "Sanitarios y grifería"],
   "Score du dossier": ["Application score", "Puntuación del expediente"],
   "sera clôturé. Le bail": ["will be closed. The lease", "se cerrará. El contrato"],
   "sera clôturé. Le bail {0} prend fin et {1}": ["will be closed. The lease {0} ends and {1}", "se cerrará. El contrato {0} finaliza y {1}"],
@@ -4040,5 +4040,20 @@ window.I18N_DICT = {
 
   // aviso de fijación del alquiler inicial: los dos motivos, con la tasa de referencia como hueco
   "Adaptation aux loyers usuels de la localité et du quartier (art. 269a let. a CO). Bases de calcul : taux hypothécaire de référence {0} %, IPC à la date de l’avis.": ["Adjustment to the customary rents in the locality and neighbourhood (art. 269a let. a CO). Calculation basis: reference mortgage rate {0} %, CPI at the date of the notice.", "Adecuación a los alquileres habituales de la localidad y del barrio (art. 269a letra a CO). Bases de cálculo: tasa hipotecaria de referencia {0} %, IPC a la fecha del aviso."],
-  "Loyer inchangé ou fixé selon les loyers usuels de la localité et du quartier (art. 269a let. a CO). Bases de calcul : taux hypothécaire de référence {0} %, IPC à la date de l’avis.": ["Rent unchanged or set according to the customary rents in the locality and neighbourhood (art. 269a let. a CO). Calculation basis: reference mortgage rate {0} %, CPI at the date of the notice.", "Alquiler sin cambios o fijado según los alquileres habituales de la localidad y del barrio (art. 269a letra a CO). Bases de cálculo: tasa hipotecaria de referencia {0} %, IPC a la fecha del aviso."]
+  "Loyer inchangé ou fixé selon les loyers usuels de la localité et du quartier (art. 269a let. a CO). Bases de calcul : taux hypothécaire de référence {0} %, IPC à la date de l’avis.": ["Rent unchanged or set according to the customary rents in the locality and neighbourhood (art. 269a let. a CO). Calculation basis: reference mortgage rate {0} %, CPI at the date of the notice.", "Alquiler sin cambios o fijado según los alquileres habituales de la localidad y del barrio (art. 269a letra a CO). Bases de cálculo: tasa hipotecaria de referencia {0} %, IPC a la fecha del aviso."],
+
+  // acta de estado del inmueble: título con elisión («d’entrée»), etiqueta propia y llaves faltantes
+  "Procès-verbal d’état des lieux": ["Report", "Acta"],
+  "État des lieux d’entrée": ["Move-in inspection report", "Acta de inspección de entrada"],
+  "État des lieux de sortie": ["Move-out inspection report", "Acta de inspección de salida"],
+  "État des lieux d’entrée · {0}": ["Move-in inspection · {0}", "Acta de inspección de entrada · {0}"],
+  "État des lieux de sortie · {0}": ["Move-out inspection · {0}", "Acta de inspección de salida · {0}"],
+  "État des lieux d’entrée signé · {0}": ["Move-in inspection report signed · {0}", "Acta de inspección de entrada firmada · {0}"],
+  "État des lieux de sortie signé · {0}": ["Move-out inspection report signed · {0}", "Acta de inspección de salida firmada · {0}"],
+  "État des lieux d’entrée planifié · {0} · {1}": ["Move-in inspection scheduled · {0} · {1}", "Acta de inspección de entrada programada · {0} · {1}"],
+  "État des lieux de sortie planifié · {0} · {1}": ["Move-out inspection scheduled · {0} · {1}", "Acta de inspección de salida programada · {0} · {1}"],
+  "Un état des lieux d’entrée est déjà ouvert pour ce bail.": ["A move-in inspection report is already open for this lease.", "Ya hay un acta de inspección de entrada abierta para este contrato."],
+  "Un état des lieux de sortie est déjà ouvert pour ce bail.": ["A move-out inspection report is already open for this lease.", "Ya hay un acta de inspección de salida abierta para este contrato."],
+  "{0} clé(s) manquante(s)": ["{0} missing key(s)", "{0} llave(s) faltante(s)"],
+  "remplacement du cylindre": ["lock cylinder replacement", "cambio del cilindro"],
 };
