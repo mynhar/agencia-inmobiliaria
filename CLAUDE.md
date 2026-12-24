@@ -155,15 +155,15 @@ Especificado en `requerimiento/REQ-01-diseno-adaptable-celular-tablet.md`. La re
 
 ## Impresión
 
-Los documentos se imprimen en una página aparte, con las funciones del kit `BO`. Son las facturas, las liquidaciones, los contratos de alquiler, los avisos de fijación del alquiler, las actas de estado del inmueble, las convocatorias y las actas de asamblea.
+Los documentos se imprimen en una página aparte, con las funciones del kit `BO`. Son las facturas, las liquidaciones, los contratos de alquiler, los avisos de fijación del alquiler, las actas de estado del inmueble, las convocatorias, las actas de asamblea y el folleto de un inmueble.
 
 - `BO.printPage(título, html, css)` arma el documento completo:
   - copia los bloques `<style>` en línea sin sus secciones `ADAPTATIF (REQ-01)`, que son para pantalla: el ancho de una hoja A4 activaría las reglas de tablet;
   - enlaza Google Fonts;
   - traduce el resultado con `I18N.html`. Hace falta porque un iframe o una ventana nueva tienen su propio `document.write`, que el interceptor de i18n no alcanza.
-- `BO.lgPrint(título, html)` imprime en un iframe oculto. Lo usan alquiler y gérance. El iframe queda en la página hasta la impresión siguiente, porque quitarlo enseguida cortaría la impresión en el celular.
+- `BO.lgPrint(título, html, css)` imprime en un iframe oculto. Lo usan alquiler, gérance y el folleto de un inmueble (`biens`). El iframe queda en la página hasta la impresión siguiente, porque quitarlo enseguida cortaría la impresión en el celular.
 - `BO.printWindow(título, html, css)` imprime en una ventana nueva. Lo usa facturación (`printDoc`) para las facturas y las liquidaciones a propietarios. Si el navegador bloquea la ventana, muestra un aviso.
 - Las dos esperan a que carguen la página y las fuentes, 3 s como máximo, antes de llamar a `print()`.
-- El mandato de corretaje (`mandats`) y el folleto de un inmueble (`biens`) imprimen la página principal con `window.print()`. El mandato oculta el resto de la página con la clase `body.mand-printing` y sus reglas `@media print`. El folleto no tiene reglas de impresión propias: sale con la barra de título y los botones del modal.
+- El mandato de corretaje (`mandats`) es la excepción: imprime la página principal con `window.print()` y oculta el resto con la clase `body.mand-printing` y sus reglas `@media print`.
 
 Para probar la impresión con Playwright, reemplaza `print` en la ventana o el iframe antes de que se llame. El diálogo real de impresión bloquea la página.
