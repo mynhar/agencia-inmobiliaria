@@ -4056,4 +4056,16 @@ window.I18N_DICT = {
   "Un état des lieux de sortie est déjà ouvert pour ce bail.": ["A move-out inspection report is already open for this lease.", "Ya hay un acta de inspección de salida abierta para este contrato."],
   "{0} clé(s) manquante(s)": ["{0} missing key(s)", "{0} llave(s) faltante(s)"],
   "remplacement du cylindre": ["lock cylinder replacement", "cambio del cilindro"],
+
+  // acta de asamblea: decisiones generadas al cerrar la sesión y al votar, puntos del orden del día
+  "{0} : approuvé": ["{0}: approved", "{0}: aprobado"],
+  "{0} ({1}, {2}) : adopté": ["{0} ({1}, {2}): adopted", "{0} ({1}, {2}): aprobado"],
+  "{0} ({1}, {2}) : rejeté": ["{0} ({1}, {2}): rejected", "{0} ({1}, {2}): rechazado"],
+  "Approbation du procès-verbal de la dernière assemblée": ["Approval of the minutes of the last meeting", "Aprobación del acta de la última asamblea"],
+  "Comptes de l’exercice et rapport des vérificateurs": ["Accounts for the financial year and auditors’ report", "Cuentas del ejercicio e informe de los auditores"],
+  "Budget et contribution au fonds de rénovation": ["Budget and contribution to the renovation fund", "Presupuesto y contribución al fondo de renovación"],
+  "Travaux d’entretien": ["Maintenance works", "Obras de mantenimiento"],
+  "Divers et propositions individuelles": ["Miscellaneous and individual proposals", "Varios y propuestas individuales"],
+  "Présents ou représentés : {0} copropriétaire sur {1}, totalisant {2} ‰. Le quorum est atteint. La séance est présidée par {3}, administrateur.": ["Present or represented: {0} co-owner out of {1}, totalling {2} ‰. The quorum is reached. The meeting is chaired by {3}, administrator.", "Presentes o representados: {0} copropietario de {1}, que suma {2} ‰. Se alcanza el quórum. La sesión está presidida por {3}, administrador."],
+  "PV {0}": ["Minutes · {0}", "Acta · {0}"],
 };

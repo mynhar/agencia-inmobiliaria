@@ -5987,9 +5987,9 @@ Le dossier complet (plans, certificat CECB®, extrait du registre foncier) est �
     onSubmit: v => { Object.assign(a, { status: 'Tenue', present: v.present, decisions: v.decisions.split('\n').map(x => x.trim()).filter(Boolean), heldAt: today() }); VX.log('Assemblée PPE tenue · PV établi', 'gerance'); savePpe(p); UI.toast('Procès-verbal établi', a.title, 'ok', 'file'); setTimeout(() => pvDoc(p, a), 200); } });
   }
   function pvDoc(p, a) {
-    if (!a) return; const os = owners(p);
+    if (!a) return; const os = owners(p), np = a.present || os.length;
     const html = `<div class="lg-doc">${BO.lgDocHead('Procès-verbal', esc(a.title), `PPE ${esc(p.name)} · séance du ${esc(BO.dateL(a.date))}`)}
-      <div class="lg-doc-sec"><p>Présents ou représentés : ${a.present || os.length} copropriétaires sur ${os.length}, totalisant ${os.slice(0, a.present || os.length).reduce((s, o) => s + o.ppm, 0)} ‰. Le quorum est atteint. La séance est présidée par ${esc(BO.empName(p.ppe.manager))}, administrateur.</p></div>
+      <div class="lg-doc-sec"><p>Présents ou représentés : ${np} copropriétaire${np > 1 ? 's' : ''} sur ${os.length}, totalisant ${os.slice(0, np).reduce((s, o) => s + o.ppm, 0)} ‰. Le quorum est atteint. La séance est présidée par ${esc(BO.empName(p.ppe.manager))}, administrateur.</p></div>
       <div class="lg-doc-sec"><h4>Décisions</h4><ol class="ger-ul">${(a.decisions || []).map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
       <div class="lg-doc-sig"><div><span class="lbl">Le président</span><div class="lg-sigline"><i>${esc(BO.empName(p.ppe.manager))}</i></div></div><div><span class="lbl">Le secrétaire</span><div class="lg-sigline"><i>Z. Gilliéron</i></div></div></div></div>`;
     UI.modal({ title: 'Procès-verbal · ' + esc(BO.date(a.date)), wide: true, body: html, foot: `<button class="btn" data-close>Fermer</button><button class="btn pri" data-pr>${UI.icon('print', 15)}Imprimer</button>`, onMount: el => el.querySelector('[data-pr]').addEventListener('click', () => BO.lgPrint('PV ' + a.title, html)) });
