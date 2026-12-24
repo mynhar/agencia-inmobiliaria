@@ -10,3 +10,12 @@ Revisar el diseño y ajustarlo para que se vea bien en un celular o tablet. Sin 
 Debe serguir viendose bien en una pantalla de computadora, o portatil.
 Piensa en móvil primero. revisa que el visor 3D funcione bien ahí.
 La aplicación la usa el personal de la agencia inmobiliaria, a menudo desde el teléfono.
+
+
+Agrega el favicon y el ícono para celular.
+Agregar a la aplicación, favicon e ícono para la pantalla de inicio del celular. 
+Agregar el logo como favicon en el <head>.
+Tambien, agregar el ícono PNG para la pantalla de inicio del celular.
+Favicon: es el logo.
+Ícono para celular: crearlo utilizando el logo.
+
