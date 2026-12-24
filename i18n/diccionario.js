@@ -4003,5 +4003,23 @@ window.I18N_DICT = {
   "{0}e rappel envoyé": ["reminder {0} sent", "{0}.º recordatorio enviado"],
   "{0} % des loyers encaissés en {1}": ["{0} % of rents collected in {1}", "{0} % de los alquileres cobrados en {1}"],
   "{0} devis reçu": ["{0} quote received", "{0} con cotización"],
-  "{0} devis à valider": ["{0} quote(s) to approve", "{0} cotización(es) por validar"]
+  "{0} devis à valider": ["{0} quote(s) to approve", "{0} cotización(es) por validar"],
+  // ── REQ-01: interfaz adaptable (celular y tablet) ──
+  "Menu": ["Menu", "Menú"],
+  "Langue": ["Language", "Idioma"],
+  "Aide": ["Help", "Ayuda"],
+  "Lieux et biens": ["Places and properties", "Lugares e inmuebles"],
+  "Aujourd’hui à l’agence": ["Today at the agency", "Hoy en la agencia"],
+  "Vitesse et lumière": ["Speed and light", "Velocidad y luz"],
+  "Gestes": ["Gestures", "Gestos"],
+  "1 doigt": ["1 finger", "1 dedo"],
+  "2 doigts": ["2 fingers", "2 dedos"],
+  "Toucher": ["Tap", "Tocar"],
+  "Frise": ["Timeline", "Línea de tiempo"],
+  "Déplacer la vue": ["Move the view", "Desplazar la vista"],
+  "Pincer pour zoomer, tourner pour pivoter": ["Pinch to zoom, twist to rotate", "Pellizcar para acercar o alejar, girar para rotar"],
+  "Ouvrir la fiche d’un bien ou d’une personne": ["Open a property or a person", "Abrir la ficha de un inmueble o de una persona"],
+  "Glisser pour changer l’heure": ["Drag to change the time", "Deslizar para cambiar la hora"],
+  "Les boutons en bas à droite zooment, pivotent, recentrent la vue et lancent la visite guidée.": ["The buttons at the bottom right zoom, rotate, re-centre the view and start the guided tour.", "Los botones de abajo a la derecha acercan, giran, recentran la vista e inician la visita guiada."],
+  "Déplacer vers…": ["Move to…", "Mover a…"]
 };

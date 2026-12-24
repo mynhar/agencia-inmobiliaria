@@ -1,0 +1,12 @@
+Aplicacion Web, software para administrar.
+Aplicacion web para agencia inmobiliaria.
+Propósito y objetivo de la aplicación. Es una demostración que muestra cómo una agencia inmobiliaria podría manejar toda su operación desde una sola herramienta,
+con su actividad visible en vivo sobre un mapa 3D.
+Incluye cinco objetivos, los roles, los 15 módulos, los datos de demostración y las restricciones técnicas.
+El objetivo real es usarla como base de un producto.
+
+El personal de la agencia inmobiliaria, entrarán desde el teléfono.
+Revisar el diseño y ajustarlo para que se vea bien en un celular o tablet. Sin romper el diseño original.
+Debe serguir viendose bien en una pantalla de computadora, o portatil.
+Piensa en móvil primero. revisa que el visor 3D funcione bien ahí.
+La aplicación la usa el personal de la agencia inmobiliaria, a menudo desde el teléfono.

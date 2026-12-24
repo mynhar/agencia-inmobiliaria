@@ -67,9 +67,10 @@ Los scripts se ejecutan en el orden del documento. Cada `<script>` clásico es u
    - También `BO.drawer`, `BO.confirm`, `BO.compose` (correos prerredactados), `BO.signature`, `BO.planSvg` y utilidades de CSV, descarga y formato.
 5. **Módulos del back-office**: un script por módulo, entre `<!-- BO-MODULES:START -->` y `<!-- BO-MODULES:END -->`. Cada script termina con `APP.register({ id, label, icon, group, order, render(el, params), badge() })`.
 6. **`<script>APP.boot();</script>`**
-7. **`<script type="module">`**: el mapa 3D. Es la salida minificada de un bundler: una línea de ~140 KB más líneas de continuación de template literals. Su código fuente no está en este directorio, así que ahí solo conviene hacer correcciones pequeñas y puntuales. Se comunica con el resto de la aplicación únicamente a través de `VX` (lee `VX.S`, llama a acciones y escucha eventos) y de `APP` (`focusHandlers`, `onMode`, `open`, `setPhotos`).
+7. **La capa adaptable** (cabecera `VAUCLAIR — adaptatif : téléphone et tablette (REQ-01)`): define `APP.lite` y agrega los controles para celular y tablet. Ver «Diseño adaptable».
+8. **`<script type="module">`**: el mapa 3D. Es la salida minificada de un bundler: una línea de ~140 KB más líneas de continuación de template literals. Su código fuente no existe en ningún lugar: el HTML viene de un pack de demos de terceros que solo incluye la salida de esbuild, sin fuentes ni source map. No lo busques; ahí solo conviene hacer correcciones pequeñas y puntuales. Se comunica con el resto de la aplicación únicamente a través de `VX` (lee `VX.S`, llama a acciones y escucha eventos) y de `APP` (`focusHandlers`, `onMode`, `open`, `setPhotos`).
 
-Cada script empieza con un comentario de cabecera (`VAUCLAIR — …`) que indica qué cubre. Busca esas cabeceras para orientarte; los números de línea cambian.
+Cada script empieza con un comentario de cabecera (`VAUCLAIR — …`; el de `VX` es `VAUCLAIR IMMOBILIER SA — …`) que indica qué cubre. Busca `VAUCLAIR` para orientarte; los números de línea cambian.
 
 ### Cambios que afectan a ambos modos
 
@@ -85,7 +86,7 @@ Cada script empieza con un comentario de cabecera (`VAUCLAIR — …`) que indic
   - `data-open="module:id:tab"`
   - `data-open-emp="empId"`
   - `data-map="type:id[:view]"`: cambia al mapa 3D y centra el objetivo.
-- Los números de documento salen de `VX.nextNo(coll, prefix)` y tienen la forma `PREFIX-YYYY-NNN`.
+- Los números de documento salen de `VX.nextNo(coll, prefix, padN = 3)` y tienen la forma `PREFIX-YYYY-NNN`. Las facturas usan 4 dígitos (`FA-YYYY-NNNN`).
 
 ## Idiomas (i18n)
 
@@ -131,13 +132,28 @@ Las claves que empiezan o terminan con `·`, `:` o `—` también se registran s
   5. promoción, facturación, agenda, documentos y configuración
   6. el mapa en vivo
 - Los tokens de diseño son variables CSS en `:root`: una paleta crema, lino, arena, roble y bronce, `--serif` (Cormorant Garamond) para los títulos y `--font` (Manrope) para la interfaz. Usa los tokens en lugar de colores literales.
-- Los estilos de cada módulo llevan un prefijo de clase: `.mand-`, `.ct-`, `.mt-`, `.vis-`, `.off-`, `.loc-`, `.ger-`, `.int-`, `.lg-doc` (documentos imprimibles) y `.mx-` (mapa en vivo).
+- Los estilos de cada módulo llevan un prefijo de clase: `.mand-`, `.ct-`, `.mt-`, `.vis-`, `.off-`, `.loc-`, `.ger-`, `.int-`, `.pr-` (promoción), `.cp-` (facturación), `.ag-` (agenda), `.dc-` (documentos), `.pm-` (configuración), `.lg-doc` (documentos imprimibles) y `.mx-` (mapa en vivo).
+
+## Diseño adaptable (celular y tablet)
+
+Especificado en `requerimiento/REQ-01-diseno-adaptable-celular-tablet.md`. La regla principal: **a partir de 1280 px y con ratón, la aplicación se ve exactamente igual que el diseño original.** Todo lo adaptable vive en una capa aparte:
+
+- Al final de cada uno de los seis bloques `<style>` hay una sección `ADAPTATIF (REQ-01)`. Sus reglas solo actúan dentro de `@media (max-width:1279px)`, `(max-width:1023px)`, `(max-width:599px)`, `(hover:none)` o `(pointer:coarse)`. Fuera de esas consultas solo está el `display:none` por defecto de los elementos `.ad-*`.
+- Los elementos que agrega la capa llevan el prefijo `.ad-`. El script de la capa los crea en tiempo de ejecución; no están en el HTML de los módulos.
+- Puntos de corte:
+  - 1024–1279 px: el menú del back-office queda como columna de íconos de 68 px.
+  - ≤1023 px: el menú se vuelve un cajón (botón `.ad-menu`, clase `html.ad-nav-open`). En el mapa, la lista de lugares y el panel «hoy» se ocultan y se abren con botones (`#map-root.ad-rail` / `.ad-today`).
+  - ≤599 px (celular): una columna, modales y ficha del mapa como hoja inferior, calendario de un día por pantalla, idioma dentro del menú de usuario (`.ad-pop`).
+- Pantallas táctiles: los campos usan 16 px (evita el zoom de iOS), las zonas táctiles son más grandes y los kanban muestran el selector «Déplacer vers…» como alternativa al arrastre. En un kanban nuevo, agrégalo con `BO.kMove(cols, actual)` en cada tarjeta y `BO.bindKMove(raíz, fn)` después de renderizar.
+- `APP.lite` es `true` en pantallas táctiles (`pointer: coarse`) y baja la carga del mapa 3D: resolución máxima 1,5, sombras PCF de 2048 y fotos de 640 × 413. Esos ajustes son parches en el código minificado; búscalos con `APP.lite`.
+- Cuidado con la especificidad: reglas originales como `.mx-nav button{display:grid}` ganan a una clase sola, así que el `display:none` por defecto necesita un selector más específico (`.mx-nav .ad-mx-help`).
+- Para comprobar que el escritorio no cambió, compara los rectángulos de los elementos de `.topbar`, `.bo-nav`, `#bo-content` y `.mx-ui` contra la versión anterior en 1280, 1366, 1440 y 1920 px.
 
 ## Problema conocido: la impresión
 
 Este archivo se ensambló a partir de un proyecto con varios archivos, y dos rutas de impresión todavía dan por hecho que existen archivos CSS separados:
 
 - `printDoc`, en el módulo de facturación (`compta`), enlaza `css/base.css`, `css/bo.css` y `css/bo-orga.css`. Ninguno de esos archivos existe aquí.
-- `BO.lgPrint`, que usan los módulos de alquiler y de gérance, solo copia las etiquetas `<link rel="stylesheet">`, que aquí son únicamente las de Google Fonts. No copia los bloques `<style>` en línea.
+- `BO.lgPrint` no está en el kit `BO`: lo define el script del módulo de alquiler (`location`) con `BO.lgPrint = BO.lgPrint || …`. El módulo de gérance lo reutiliza: si se quita el módulo de alquiler, gérance se queda sin impresión. Esta función solo copia las etiquetas `<link rel="stylesheet">`, que aquí son únicamente las de Google Fonts. No copia los bloques `<style>` en línea.
 
 Como resultado, las facturas, los contratos de alquiler y los demás documentos impresos salen sin los estilos de la aplicación. Para arreglarlo hay que inyectar el CSS en línea correspondiente en la ventana de impresión.
