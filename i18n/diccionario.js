@@ -1900,8 +1900,8 @@ window.I18N_DICT = {
   "Observations (taches, rayures, éléments manquants…)": ["Remarks (stains, scratches, missing items…)", "Observaciones (manchas, arañazos, elementos que faltan…)"],
   "Ouvrir le bail": ["Open the lease", "Abrir el contrato"],
   "p. ex. M. Paul Rochat": ["e.g. Mr Paul Rochat", "p. ej. Sr. Paul Rochat"],
-  "p.a.": ["p.a.", "anual"],
-  "p.a. {0}": ["p.a. {0}", "anual {0}"],
+  "p.a.": ["c/o", "a/c"],
+  "p.a. {0}": ["c/o {0}", "a/c {0}"],
   "part locataire": ["tenant share", "parte del inquilino"],
   "Permis de séjour": ["Residence permit", "Permiso de residencia"],
   "pièce": ["document", "documento"],
@@ -4036,5 +4036,9 @@ window.I18N_DICT = {
   "Appartement de {0} pièces, {1} m² env., avec cave et usage des parties communes.": ["{0}-room apartment, approx. {1} m², with cellar and use of the common areas.", "Departamento de {0} habitaciones, {1} m² aprox., con bodega y uso de las áreas comunes."],
   "Appartement de {0} pièces, {1} m² env., avec cave et usage des parties communes. Immeuble avec ascenseur.": ["{0}-room apartment, approx. {1} m², with cellar and use of the common areas. Building with lift.", "Departamento de {0} habitaciones, {1} m² aprox., con bodega y uso de las áreas comunes. Edificio con ascensor."],
   "Membre USPI Vaud": ["USPI Vaud member", "Miembro de USPI Vaud"],
-  "Annexes : formule officielle (art. 270 CO), RULV, règlement de maison": ["Appendices: official form (art. 270 CO), RULV, house rules", "Anexos: formulario oficial (art. 270 CO), RULV, reglamento interno"]
+  "Annexes : formule officielle (art. 270 CO), RULV, règlement de maison": ["Appendices: official form (art. 270 CO), RULV, house rules", "Anexos: formulario oficial (art. 270 CO), RULV, reglamento interno"],
+
+  // aviso de fijación del alquiler inicial: los dos motivos, con la tasa de referencia como hueco
+  "Adaptation aux loyers usuels de la localité et du quartier (art. 269a let. a CO). Bases de calcul : taux hypothécaire de référence {0} %, IPC à la date de l’avis.": ["Adjustment to the customary rents in the locality and neighbourhood (art. 269a let. a CO). Calculation basis: reference mortgage rate {0} %, CPI at the date of the notice.", "Adecuación a los alquileres habituales de la localidad y del barrio (art. 269a letra a CO). Bases de cálculo: tasa hipotecaria de referencia {0} %, IPC a la fecha del aviso."],
+  "Loyer inchangé ou fixé selon les loyers usuels de la localité et du quartier (art. 269a let. a CO). Bases de calcul : taux hypothécaire de référence {0} %, IPC à la date de l’avis.": ["Rent unchanged or set according to the customary rents in the locality and neighbourhood (art. 269a let. a CO). Calculation basis: reference mortgage rate {0} %, CPI at the date of the notice.", "Alquiler sin cambios o fijado según los alquileres habituales de la localidad y del barrio (art. 269a letra a CO). Bases de cálculo: tasa hipotecaria de referencia {0} %, IPC a la fecha del aviso."]
 };
