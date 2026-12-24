@@ -127,6 +127,13 @@ Las claves que empiezan o terminan con `·`, `:` o `—` también se registran s
 
 **Añadir o corregir traducciones:** edita `i18n/diccionario.js` directamente; la sección final reúne las entradas añadidas a mano. Para encontrar lo que falta, abre la aplicación con `?lang=en` o `?lang=es`, recorre las pantallas y ejecuta `I18N.faltantes()` en la consola. La lista incluye nombres propios (personas, calles, inmuebles), que se dejan en francés a propósito, y trozos intermedios que el motor probó antes de dar con la traducción completa. Lo que importa es el texto francés que sigue *visible*. Un texto nuevo en el código sin entrada en el diccionario simplemente se muestra en francés.
 
+Al escribir una clave, ten en cuenta cómo corta el motor:
+
+- **Cada nodo de texto se traduce por separado.** Un `<b>` o un `<span>` parte la frase en trozos, y cada trozo necesita su propia clave. Si un valor variable queda pegado al texto (por ejemplo, el piso dentro de «Lot A1, rez-de-chaussée, Route…»), sepáralo en un `<span>` para que se traduzca solo.
+- **Un hueco `{n}` necesita al menos un carácter.** Si la frase tiene una parte opcional (`…à sa charge{0}.`), registra también la variante sin ella.
+- **Las cifras del trozo forman parte de la clave.** «2,5 % du prix de vente…» se busca como `{0} % du prix de vente…`; la clave sin `{0}` no coincide.
+- **El navegador guarda `diccionario.js` en caché.** Al probar un cambio, recarga sin caché: el parámetro `?v=` solo afecta a `index.html`.
+
 ## Estilos
 
 - El CSS está en línea, en seis bloques `<style>`, en este orden:

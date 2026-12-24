@@ -4021,5 +4021,20 @@ window.I18N_DICT = {
   "Ouvrir la fiche d’un bien ou d’une personne": ["Open a property or a person", "Abrir la ficha de un inmueble o de una persona"],
   "Glisser pour changer l’heure": ["Drag to change the time", "Deslizar para cambiar la hora"],
   "Les boutons en bas à droite zooment, pivotent, recentrent la vue et lancent la visite guidée.": ["The buttons at the bottom right zoom, rotate, re-centre the view and start the guided tour.", "Los botones de abajo a la derecha acercan, giran, recentran la vista e inician la visita guiada."],
-  "Déplacer vers…": ["Move to…", "Mover a…"]
+  "Déplacer vers…": ["Move to…", "Mover a…"],
+
+  // ── documentos: mandato de corretaje y contrato de alquiler ──
+  // Variantes de frases que ya estaban en el diccionario con otra forma: con la cifra
+  // delante, sin el final opcional {n} (o con él escrito, para no perder el espacio),
+  // o partidas por « · ».
+  "exclusif": ["exclusive", "exclusivo"],
+  "{0} % du prix de vente effectivement obtenu": ["{0} % of the sale price actually obtained", "{0} % del precio de venta efectivamente obtenido"],
+  "{0} % des loyers et charges effectivement encaissés": ["{0} % of rents and service charges actually collected", "{0} % de los alquileres y gastos efectivamente cobrados"],
+  "Le mandataire s’engage à agir avec diligence et loyauté, à assurer la diffusion de l’objet (portails, site, fichier clients), à organiser et accompagner les visites, et à rendre compte régulièrement de son activité. Les frais de publicité usuels sont à sa charge.": ["The agent undertakes to act with diligence and loyalty, to market the property (portals, website, client database), to organise and accompany viewings, and to report regularly on their activity. Standard advertising costs are borne by the agent.", "El mandatario se compromete a actuar con diligencia y lealtad, a difundir el objeto (portales, web, base de clientes), a organizar y acompañar las visitas y a informar regularmente de su actividad. Los gastos de publicidad habituales corren a su cargo."],
+  "représentée par {0}": ["represented by {0}", "representada por {0}"],
+  "Signé électroniquement le {0}": ["Signed electronically on {0}", "Firmado electrónicamente el {0}"],
+  "Appartement de {0} pièces, {1} m² env., avec cave et usage des parties communes.": ["{0}-room apartment, approx. {1} m², with cellar and use of the common areas.", "Departamento de {0} habitaciones, {1} m² aprox., con bodega y uso de las áreas comunes."],
+  "Appartement de {0} pièces, {1} m² env., avec cave et usage des parties communes. Immeuble avec ascenseur.": ["{0}-room apartment, approx. {1} m², with cellar and use of the common areas. Building with lift.", "Departamento de {0} habitaciones, {1} m² aprox., con bodega y uso de las áreas comunes. Edificio con ascensor."],
+  "Membre USPI Vaud": ["USPI Vaud member", "Miembro de USPI Vaud"],
+  "Annexes : formule officielle (art. 270 CO), RULV, règlement de maison": ["Appendices: official form (art. 270 CO), RULV, house rules", "Anexos: formulario oficial (art. 270 CO), RULV, reglamento interno"]
 };
