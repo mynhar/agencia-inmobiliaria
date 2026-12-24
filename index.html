@@ -3279,7 +3279,7 @@ h2.sec .r{margin-left:auto;display:flex;gap:6px;font-family:var(--font)}
     title: esc(title),
     body: `${note ? `<div class="form-note mb">${UI.icon('sparkles', 16)}<div>${note}</div></div>` : ''}
       <div class="fgrid"><div class="field"><label>Destinataire</label><input class="inp" name="to" value="${esc(to)}"></div><div class="field"><label>Canal</label><select class="inp" name="ch">${BO.opts(['E-mail', 'SMS', 'Courrier', 'Téléphone (script)'], channel)}</select></div>
-      <div class="field full"><label>Objet</label><input class="inp" name="subj" value="${esc(subject)}"></div>
+      <div class="field full"><label>Objet du message</label><input class="inp" name="subj" value="${esc(subject)}"></div>
       <div class="field full"><label>Message</label><textarea class="inp" name="body" rows="12">${esc(body)}</textarea></div></div>`,
     foot: `<button class="btn" data-copy style="margin-right:auto">${UI.icon('copy', 15)}Copier</button><button class="btn pri" data-ok>${UI.icon('send', 15)}${esc(okLabel)}</button>`,
     onMount: (el, close) => {
@@ -3943,7 +3943,7 @@ h2.sec .r{margin-left:auto;display:flex;gap:6px;font-family:var(--font)}
     const title = { 'Vente exclusif': 'Mandat de courtage exclusif en vue de la vente', 'Vente simple': 'Mandat de courtage simple en vue de la vente', 'Location': 'Mandat de location', 'Gérance': 'Mandat de gérance d’immeuble', 'Promotion': 'Mandat de commercialisation — promotion' }[m.type];
     const months = m.end ? Math.max(1, Math.round(diffDays(m.start, m.end) / 30.4)) : null;
     const art = [];
-    art.push(['Objet', `Le mandant confie au mandataire, qui l’accepte, le mandat de ${m.type === 'Gérance' ? 'gérer' : m.type === 'Location' ? 'rechercher un locataire solvable pour' : 'rechercher un acquéreur pour'} l’objet suivant : <b>${esc(p.name)}${l ? ' — ' + esc(l.label) + ' (' + U.num(l.rooms, 1) + ' pièces, ' + l.surface + ' m², quote-part ' + (l.ppm || '—') + ' ‰)' : ''}</b>, ${esc(p.address)}, ${esc(co.npa)} Montvigne, parcelle ${esc(p.parcel || '—')} du registre foncier de Lavaux.`]);
+    art.push(['Objet du mandat', `Le mandant confie au mandataire, qui l’accepte, le mandat de ${m.type === 'Gérance' ? 'gérer' : m.type === 'Location' ? 'rechercher un locataire solvable pour' : 'rechercher un acquéreur pour'} l’objet suivant : <b>${esc(p.name)}${l ? ' — ' + esc(l.label) + ' (' + U.num(l.rooms, 1) + ' pièces, ' + l.surface + ' m², quote-part ' + (l.ppm || '—') + ' ‰)' : ''}</b>, ${esc(p.address)}, ${esc(co.npa)} Montvigne, parcelle ${esc(p.parcel || '—')} du registre foncier de Lavaux.`]);
     if (/Vente|Promotion/.test(m.type)) art.push(['Prix', `Le prix de vente est fixé d’entente entre les parties à <b>${chf(m.price)}</b>. Toute offre sera transmise au mandant, seul habilité à l’accepter. Le mandataire n’est pas autorisé à conclure au nom du mandant.`]);
     if (m.type === 'Location') art.push(['Loyer', `Le loyer net est fixé à <b>${chf(m.price)}</b> par mois, charges et frais accessoires en sus selon décompte. La garantie de loyer n’excédera pas trois mois de loyer net (art. 257e CO).`]);
     art.push(['Exclusivité', m.type === 'Vente exclusif' ? `Le présent mandat est <b>exclusif</b>. Pendant sa durée, le mandant s’interdit de confier la vente à un autre intermédiaire et s’engage à adresser au mandataire tout amateur qui le contacterait directement. Une vente conclue directement par le mandant pendant la durée du mandat donne droit à la pleine commission.` : m.type === 'Gérance' ? `Le mandataire est seul habilité à représenter le mandant auprès des locataires, des entreprises et des autorités pour les actes de gestion courante.` : `Le présent mandat n’est pas exclusif. Le mandant reste libre de confier l’objet à d’autres intermédiaires ; la commission n’est due qu’au courtier dont l’activité a été la cause de la conclusion.`]);
@@ -6577,7 +6577,7 @@ Le dossier complet (plans, certificat CECB®, extrait du registre foncier) est �
     const team = VX.staff().filter(e => ['promotion', 'gerance', 'direction', 'vente', 'marketing'].includes(e.role));
     const nowM = new Date().getHours() * 60 + new Date().getMinutes(); const slot = Math.min(18 * 60, Math.max(7 * 60, Math.ceil((nowM + 30) / 15) * 15));
     const fields = [
-      { k: 'title', label: 'Objet', req: true, full: true },
+      { k: 'title', label: 'Titre', req: true, full: true },
       { k: 'date', label: 'Date', type: 'date', req: true, validate: v => v < today() ? 'Date passée' : '' },
       { k: 'time', label: 'Heure', type: 'time', req: true, validate: v => { const h = +v.split(':')[0]; return h < 7 || h > 18 ? 'Entre 07:00 et 18:00' : ''; } },
       { k: 'dur', label: 'Durée (min)', type: 'number', min: 15, max: 300, step: 15, req: true },
