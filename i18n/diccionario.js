@@ -1387,7 +1387,7 @@ window.I18N_DICT = {
   "Montant reçu (CHF)": ["Amount received (CHF)", "Importe recibido (CHF)"],
   "m² sur": ["m² out of", "m² de"],
   "Nature & majorité": ["Type & majority", "Naturaleza y mayoría"],
-  "Nous avons le plaisir de vous convoquer à l’": ["We are pleased to invite you to the", "Nos complace convocarlo a la"],
+  "Nous avons le plaisir de vous convoquer à l’": ["We are pleased to invite you to the", "Nos complace convocarlos a la"],
   "objectif {0} · {1} % atteint · contribution annuelle {2} % de la valeur ECA ({3})": ["target {0} · {1} % reached · annual contribution {2} % of the ECA value ({3})", "objetivo {0} · {1} % alcanzado · contribución anual {2} % del valor ECA ({3})"],
   "Objet des travaux": ["Subject of the works", "Objeto de las obras"],
   "Objet en rénovation — aucun loyer encaissé.": ["Property under renovation — no rent collected.", "Objeto en renovación — ningún alquiler cobrado."],
@@ -4076,4 +4076,10 @@ window.I18N_DICT = {
   "L’assemblée ne peut pas délibérer valablement (art. 712p CC).": ["The meeting cannot validly deliberate (art. 712p CC).", "La asamblea no puede deliberar válidamente (art. 712p CC)."],
   "Présents ou représentés : {0} copropriétaires sur {1}, totalisant {2} ‰. Le quorum n’est pas atteint. La séance est présidée par {3}, administrateur.": ["Present or represented: {0} co-owners out of {1}, totalling {2} ‰. The quorum is not reached. The meeting is chaired by {3}, administrator.", "Presentes o representados: {0} copropietarios de {1}, que suman {2} ‰. No se alcanza el quórum. La sesión está presidida por {3}, administrador."],
   "Présents ou représentés : {0} copropriétaire sur {1}, totalisant {2} ‰. Le quorum n’est pas atteint. La séance est présidée par {3}, administrateur.": ["Present or represented: {0} co-owner out of {1}, totalling {2} ‰. The quorum is not reached. The meeting is chaired by {3}, administrator.", "Presentes o representados: {0} copropietario de {1}, que suma {2} ‰. No se alcanza el quórum. La sesión está presidida por {3}, administrador."],
+
+  // convocatoria de asamblea: el artículo «l’» va dentro de la negrita; «convocarlos» en plural
+  "Nous avons le plaisir de vous convoquer à": ["We are pleased to invite you to", "Nos complace convocarlos a"],
+  "l’assemblée générale ordinaire": ["the ordinary general meeting", "la asamblea general ordinaria"],
+  "l’assemblée générale extraordinaire": ["the extraordinary general meeting", "la asamblea general extraordinaria"],
+  "{0} points": ["{0} items", "{0} puntos"],
 };

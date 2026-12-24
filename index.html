@@ -5913,6 +5913,9 @@ Le dossier complet (plans, certificat CECB®, extrait du registre foncier) est �
   }
   /* Quorum de l’assemblée (art. 712p al. 1 CC) : la moitié des copropriétaires, mais au moins deux,
      représentant au moins la moitié de la valeur des parts. ids = copropriétaires présents ou représentés. */
+  /* Date longue avec l’année (« samedi 30 janvier 2027 ») : en deux morceaux, car Intl ajoute une virgule
+     après le jour de la semaine dès qu’on demande l’année (« samedi, 30 janvier 2027 »). */
+  const dateLY = s => U.fmtDate(s, { weekday: 'long' }) + ' ' + U.fmtDate(s, { day: 'numeric', month: 'long', year: 'numeric' });
   function quorumOf(os, ids) {
     const pr = os.filter(o => ids.includes(o.id)), ppm = pr.reduce((s, o) => s + o.ppm, 0), tot = os.reduce((s, o) => s + o.ppm, 0);
     return { n: pr.length, ppm, tot, ok: pr.length >= 2 && pr.length * 2 >= os.length && ppm * 2 >= tot };
@@ -5975,7 +5978,7 @@ Le dossier complet (plans, certificat CECB®, extrait du registre foncier) est �
   }
   function convDocHtml(p, a) {
     return `<div class="lg-doc">${BO.lgDocHead('Convocation', esc(a.title), `Communauté des copropriétaires PPE ${esc(p.name)} · ${esc(p.parcel)}`)}
-      <div class="lg-doc-sec"><p>Mesdames et Messieurs les copropriétaires,</p><p>Nous avons le plaisir de vous convoquer à l’<b>${esc(a.title.toLowerCase())}</b> qui se tiendra le <b>${esc(BO.dateL(a.date))}</b> à ${a.start ? U.fmtTime(a.start) : '18:30'}, ${esc(a.place || 'Salle de conférence Vauclair, Place du Port 3, Montvigne')}.</p></div>
+      <div class="lg-doc-sec"><p>Mesdames et Messieurs les copropriétaires,</p><p>Nous avons le plaisir de vous convoquer à <b>l’${esc(a.title.toLowerCase())}</b> qui se tiendra le <b>${esc(dateLY(a.date))}</b> à ${a.start ? U.fmtTime(a.start) : '18:30'}, ${esc(a.place || 'Salle de conférence Vauclair, Place du Port 3, Montvigne')}.</p></div>
       <div class="lg-doc-sec"><h4>Ordre du jour</h4><ol class="ger-ul">${(a.agenda || []).map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
       <div class="lg-doc-sec"><p class="xs-t">Le copropriétaire empêché peut se faire représenter au moyen d’une procuration écrite. Les documents relatifs aux points de l’ordre du jour peuvent être consultés auprès de l’administrateur.</p></div>
       <div class="lg-doc-sig"><div><span class="lbl">L’administrateur</span><div class="lg-sigline"><i>${esc(BO.empName(p.ppe.manager))}</i></div><small>${esc(VX.S.company.name)}</small></div><div></div></div></div>`;
@@ -5984,7 +5987,7 @@ Le dossier complet (plans, certificat CECB®, extrait du registre foncier) est �
     if (!a) return; const html = convDocHtml(p, a), os = owners(p);
     UI.modal({ title: 'Convocation · ' + esc(BO.date(a.date)), wide: true, body: html,
       foot: `<button class="btn" data-close>Fermer</button><button class="btn" data-pr>${UI.icon('print', 15)}Imprimer</button><button class="btn pri" data-sd>${UI.icon('send', 15)}Envoyer aux ${os.length} copropriétaires</button>`,
-      onMount: (el, close) => { el.querySelector('[data-pr]').addEventListener('click', () => BO.lgPrint('Convocation', html)); el.querySelector('[data-sd]').addEventListener('click', () => { close(); a.sentAt = today(); VX.log('Convocation envoyée aux copropriétaires · ' + a.title, 'gerance'); savePpe(p); UI.toast('Convocation envoyée', os.map(o => VX.contactName(o.id)).join(', '), 'ok', 'send'); }); } });
+      onMount: (el, close) => { el.querySelector('[data-pr]').addEventListener('click', () => BO.lgPrint('Convocation', html)); el.querySelector('[data-sd]').addEventListener('click', () => { close(); a.sentAt = today(); VX.log('Convocation envoyée aux copropriétaires · ' + a.title, 'gerance'); savePpe(p); UI.toast('Convocation envoyée', os.map(o => VX.contactName(o.id)).join(' · '), 'ok', 'send'); }); } });
   }
   function holdForm(p, a) {
     if (!a) return; const os = owners(p), ck = o => 'o_' + o.id;
@@ -6011,7 +6014,7 @@ Le dossier complet (plans, certificat CECB®, extrait du registre foncier) est �
   }
   function pvDoc(p, a) {
     if (!a) return; const os = owners(p), q = quorumOf(os, a.presentIds || os.slice(0, a.present || os.length).map(o => o.id));
-    const html = `<div class="lg-doc">${BO.lgDocHead('Procès-verbal', esc(a.title), `PPE ${esc(p.name)} · séance du ${esc(U.fmtDate(a.date, { weekday: 'long' }) + ' ' + U.fmtDate(a.date, { day: 'numeric', month: 'long', year: 'numeric' }))}`)}
+    const html = `<div class="lg-doc">${BO.lgDocHead('Procès-verbal', esc(a.title), `PPE ${esc(p.name)} · séance du ${esc(dateLY(a.date))}`)}
       <div class="lg-doc-sec"><p>Présents ou représentés : ${q.n} copropriétaire${q.n > 1 ? 's' : ''} sur ${os.length}, totalisant ${q.ppm} ‰. ${q.ok ? 'Le quorum est atteint.' : 'Le quorum n’est pas atteint.'} La séance est présidée par ${esc(BO.empName(p.ppe.manager))}, administrateur.</p></div>
       <div class="lg-doc-sec"><h4>Décisions</h4><ol class="ger-ul">${(a.decisions || []).map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
       <div class="lg-doc-sig"><div><span class="lbl">Le président</span><div class="lg-sigline"><i>${esc(BO.empName(p.ppe.manager))}</i></div></div><div><span class="lbl">Le secrétaire</span><div class="lg-sigline"><i>Z. Gilliéron</i></div></div></div></div>`;
