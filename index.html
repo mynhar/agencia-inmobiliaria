@@ -1132,6 +1132,8 @@ h2.sec .r{margin-left:auto;display:flex;gap:6px;font-family:var(--font)}
   .loc-terms{grid-template-columns:minmax(0,1fr)}
   .lg-doc-2,.lg-doc-sig{grid-template-columns:minmax(0,1fr)}
   .ger-blds,.ger-units{grid-template-columns:minmax(0,1fr)}
+  .ger-result .row{flex-wrap:wrap;row-gap:10px}
+  .ger-result b{white-space:nowrap}
   .kanban.int-kanban{grid-auto-columns:86%}
   .int-arts{grid-template-columns:minmax(0,1fr)}
   .int-art-f{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -5909,6 +5911,12 @@ Le dossier complet (plans, certificat CECB®, extrait du registre foncier) est �
     (p.lots || []).forEach(l => { const id = l.ownerId || p.ownerId; if (!m.has(id)) m.set(id, { id, lots: [], ppm: 0 }); const o = m.get(id); o.lots.push(l); o.ppm += l.ppm || 0; });
     return [...m.values()].sort((a, b) => b.ppm - a.ppm);
   }
+  /* Quorum de l’assemblée (art. 712p al. 1 CC) : la moitié des copropriétaires, mais au moins deux,
+     représentant au moins la moitié de la valeur des parts. ids = copropriétaires présents ou représentés. */
+  function quorumOf(os, ids) {
+    const pr = os.filter(o => ids.includes(o.id)), ppm = pr.reduce((s, o) => s + o.ppm, 0), tot = os.reduce((s, o) => s + o.ppm, 0);
+    return { n: pr.length, ppm, tot, ok: pr.length >= 2 && pr.length * 2 >= os.length && ppm * 2 >= tot };
+  }
   const savePpe = p => { VX.save(); VX.emit('ppe', { id: p.id }); };
   function renderPpe(body) {
     const p = VX.prop('p3'); if (!p || !p.ppe) { body.innerHTML = BO.empty('building', 'Aucune PPE administrée', ''); return; }
@@ -5979,17 +5987,32 @@ Le dossier complet (plans, certificat CECB®, extrait du registre foncier) est �
       onMount: (el, close) => { el.querySelector('[data-pr]').addEventListener('click', () => BO.lgPrint('Convocation', html)); el.querySelector('[data-sd]').addEventListener('click', () => { close(); a.sentAt = today(); VX.log('Convocation envoyée aux copropriétaires · ' + a.title, 'gerance'); savePpe(p); UI.toast('Convocation envoyée', os.map(o => VX.contactName(o.id)).join(', '), 'ok', 'send'); }); } });
   }
   function holdForm(p, a) {
-    if (!a) return; const os = owners(p);
+    if (!a) return; const os = owners(p), ck = o => 'o_' + o.id;
+    const idsOf = get => os.filter(o => get(ck(o))).map(o => o.id);
     BO.formModal({ title: 'Tenue · ' + a.title, fields: [
-      { k: 'present', label: 'Copropriétaires présents ou représentés', type: 'number', min: 1, max: os.length, req: true, help: 'Quorum : la moitié des copropriétaires représentant au moins la moitié des parts (art. 712p CC)' },
+      { type: 'section', label: 'Copropriétaires présents ou représentés' },
+      ...os.map(o => ({ k: ck(o), type: 'checkbox', full: true, label: `${VX.contactName(o.id)} · ${o.lots.map(l => l.id).join(', ')} · ${o.ppm} ‰` })),
+      { type: 'html', full: true, html: '<div class="ger-result" data-q style="margin-top:0"></div>' },
       { k: 'decisions', label: 'Décisions (une par ligne)', type: 'textarea', req: true, full: true, rows: 7 },
-    ], values: { present: os.length, decisions: [...(a.decisions || []), ...(a.agenda || []).filter(x => !/divers/i.test(x)).map(x => x + ' : approuvé')].join('\n') }, submit: 'Clore la séance et établir le PV',
-    onSubmit: v => { Object.assign(a, { status: 'Tenue', present: v.present, decisions: v.decisions.split('\n').map(x => x.trim()).filter(Boolean), heldAt: today() }); VX.log('Assemblée PPE tenue · PV établi', 'gerance'); savePpe(p); UI.toast('Procès-verbal établi', a.title, 'ok', 'file'); setTimeout(() => pvDoc(p, a), 200); } });
+    ], values: Object.assign(Object.fromEntries(os.map(o => [ck(o), true])), { decisions: [...(a.decisions || []), ...(a.agenda || []).filter(x => !/divers/i.test(x)).map(x => x + ' : approuvé')].join('\n') }), submit: 'Clore la séance et établir le PV',
+    onMount: el => {
+      const draw = () => {
+        const q = quorumOf(os, idsOf(k => el.querySelector(`[name="${k}"]`).checked));
+        el.querySelector('[data-q]').innerHTML = `<div class="row"><div><span class="lbl">Copropriétaires</span><b>${q.n} / ${os.length}</b></div><div><span class="lbl">Parts</span><b>${q.ppm} ‰ / ${q.tot} ‰</b></div><span class="sp"></span><span class="chip ${q.ok ? 'green' : 'red'}">${q.ok ? 'Quorum atteint' : 'Quorum non atteint'}</span></div><div class="help" style="margin-top:8px">Quorum : la moitié des copropriétaires, mais au moins deux, représentant au moins la moitié des parts (art. 712p CC)</div>`;
+      };
+      el.querySelectorAll('input[type="checkbox"]').forEach(c => c.addEventListener('change', draw));
+      draw();
+    },
+    onSubmit: v => {
+      const ids = idsOf(k => v[k]), q = quorumOf(os, ids);
+      if (!q.ok) { UI.toast('Quorum non atteint', 'L’assemblée ne peut pas délibérer valablement (art. 712p CC).', 'warn', 'users'); return false; }
+      Object.assign(a, { status: 'Tenue', present: q.n, presentIds: ids, decisions: v.decisions.split('\n').map(x => x.trim()).filter(Boolean), heldAt: today() }); VX.log('Assemblée PPE tenue · PV établi', 'gerance'); savePpe(p); UI.toast('Procès-verbal établi', a.title, 'ok', 'file'); setTimeout(() => pvDoc(p, a), 200);
+    } });
   }
   function pvDoc(p, a) {
-    if (!a) return; const os = owners(p), np = a.present || os.length;
-    const html = `<div class="lg-doc">${BO.lgDocHead('Procès-verbal', esc(a.title), `PPE ${esc(p.name)} · séance du ${esc(BO.dateL(a.date))}`)}
-      <div class="lg-doc-sec"><p>Présents ou représentés : ${np} copropriétaire${np > 1 ? 's' : ''} sur ${os.length}, totalisant ${os.slice(0, np).reduce((s, o) => s + o.ppm, 0)} ‰. Le quorum est atteint. La séance est présidée par ${esc(BO.empName(p.ppe.manager))}, administrateur.</p></div>
+    if (!a) return; const os = owners(p), q = quorumOf(os, a.presentIds || os.slice(0, a.present || os.length).map(o => o.id));
+    const html = `<div class="lg-doc">${BO.lgDocHead('Procès-verbal', esc(a.title), `PPE ${esc(p.name)} · séance du ${esc(U.fmtDate(a.date, { weekday: 'long' }) + ' ' + U.fmtDate(a.date, { day: 'numeric', month: 'long', year: 'numeric' }))}`)}
+      <div class="lg-doc-sec"><p>Présents ou représentés : ${q.n} copropriétaire${q.n > 1 ? 's' : ''} sur ${os.length}, totalisant ${q.ppm} ‰. ${q.ok ? 'Le quorum est atteint.' : 'Le quorum n’est pas atteint.'} La séance est présidée par ${esc(BO.empName(p.ppe.manager))}, administrateur.</p></div>
       <div class="lg-doc-sec"><h4>Décisions</h4><ol class="ger-ul">${(a.decisions || []).map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>
       <div class="lg-doc-sig"><div><span class="lbl">Le président</span><div class="lg-sigline"><i>${esc(BO.empName(p.ppe.manager))}</i></div></div><div><span class="lbl">Le secrétaire</span><div class="lg-sigline"><i>Z. Gilliéron</i></div></div></div></div>`;
     UI.modal({ title: 'Procès-verbal · ' + esc(BO.date(a.date)), wide: true, body: html, foot: `<button class="btn" data-close>Fermer</button><button class="btn pri" data-pr>${UI.icon('print', 15)}Imprimer</button>`, onMount: el => el.querySelector('[data-pr]').addEventListener('click', () => BO.lgPrint('PV ' + a.title, html)) });

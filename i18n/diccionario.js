@@ -4068,4 +4068,12 @@ window.I18N_DICT = {
   "Divers et propositions individuelles": ["Miscellaneous and individual proposals", "Varios y propuestas individuales"],
   "Présents ou représentés : {0} copropriétaire sur {1}, totalisant {2} ‰. Le quorum est atteint. La séance est présidée par {3}, administrateur.": ["Present or represented: {0} co-owner out of {1}, totalling {2} ‰. The quorum is reached. The meeting is chaired by {3}, administrator.", "Presentes o representados: {0} copropietario de {1}, que suma {2} ‰. Se alcanza el quórum. La sesión está presidida por {3}, administrador."],
   "PV {0}": ["Minutes · {0}", "Acta · {0}"],
+
+  // acta de asamblea: quórum comprobado (art. 712p CC) al cerrar la sesión
+  "Quorum atteint": ["Quorum reached", "Quórum alcanzado"],
+  "Quorum non atteint": ["Quorum not reached", "Quórum no alcanzado"],
+  "Quorum : la moitié des copropriétaires, mais au moins deux, représentant au moins la moitié des parts (art. 712p CC)": ["Quorum: half of the co-owners, but at least two, representing at least half of the shares (art. 712p CC)", "Quórum: la mitad de los copropietarios, pero al menos dos, que representen al menos la mitad de las cuotas (art. 712p CC)"],
+  "L’assemblée ne peut pas délibérer valablement (art. 712p CC).": ["The meeting cannot validly deliberate (art. 712p CC).", "La asamblea no puede deliberar válidamente (art. 712p CC)."],
+  "Présents ou représentés : {0} copropriétaires sur {1}, totalisant {2} ‰. Le quorum n’est pas atteint. La séance est présidée par {3}, administrateur.": ["Present or represented: {0} co-owners out of {1}, totalling {2} ‰. The quorum is not reached. The meeting is chaired by {3}, administrator.", "Presentes o representados: {0} copropietarios de {1}, que suman {2} ‰. No se alcanza el quórum. La sesión está presidida por {3}, administrador."],
+  "Présents ou représentés : {0} copropriétaire sur {1}, totalisant {2} ‰. Le quorum n’est pas atteint. La séance est présidée par {3}, administrateur.": ["Present or represented: {0} co-owner out of {1}, totalling {2} ‰. The quorum is not reached. The meeting is chaired by {3}, administrator.", "Presentes o representados: {0} copropietario de {1}, que suma {2} ‰. No se alcanza el quórum. La sesión está presidida por {3}, administrador."],
 };
