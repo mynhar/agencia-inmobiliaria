@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Qué es esto
 
-Casi todo el proyecto es un único archivo HTML autocontenido, `index.html` (~7.200 líneas, ~1 MB). La única excepción es la carpeta `i18n/`, con la traducción al inglés y al español (ver «Idiomas»). Es una aplicación de demostración para una agencia inmobiliaria suiza ficticia, Vauclair Immobilier SA, con sede en Lavaux (cantón de Vaud). La aplicación tiene dos modos que comparten un único almacén de datos:
+Casi todo el proyecto es un único archivo HTML autocontenido, `index.html` (~7.200 líneas, ~1 MB). Las únicas excepciones son la carpeta `i18n/`, con la traducción al inglés y al español (ver «Idiomas»), y `apple-touch-icon.png`, el ícono de 180 × 180 px para la pantalla de inicio del celular. El favicon es el logo en SVG, incrustado en el `<head>`. Es una aplicación de demostración para una agencia inmobiliaria suiza ficticia, Vauclair Immobilier SA, con sede en Lavaux (cantón de Vaud). La aplicación tiene dos modos que comparten un único almacén de datos:
 
 - **Carte vivante**: un mapa 3D en vivo del pueblo, hecho con Three.js, que muestra los inmuebles y al personal a lo largo de su jornada.
 - **Back-office**: el CRM/ERP de la agencia. Cubre inmuebles, mandatos, contactos, matching, visitas, ofertas y ventas, alquileres, administración de fincas (gérance), intervenciones técnicas, promociones y obras, facturación, agenda, gestión documental (GED) y configuración.
