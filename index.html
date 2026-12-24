@@ -502,7 +502,8 @@ h2.sec .r{margin-left:auto;display:flex;gap:6px;font-family:var(--font)}
 .mini-bars i.cur{background:var(--bronze)}
 .mini-bars span{font-size:10px;color:var(--ink3);font-weight:600}
 .qr-prev{border:1px dashed var(--sand2);border-radius:12px;padding:18px;background:#fff;position:relative}
-.qr-prev::after{content:"APERÇU";position:absolute;top:10px;right:14px;font-size:9.5px;letter-spacing:.24em;font-weight:700;color:var(--terra)}
+/* libellé « Aperçu » : un élément HTML et non un ::after, pour que l'i18n le traduise */
+.qr-prev-l{position:absolute;top:10px;right:14px;font-size:9.5px;letter-spacing:.24em;font-weight:700;color:var(--terra);text-transform:uppercase;pointer-events:none}
 .doc-ico{width:36px;height:44px;border-radius:4px;border:1px solid var(--line2);background:#fff;display:grid;place-items:center;font-size:9px;font-weight:800;color:var(--bronze);letter-spacing:.06em;flex:none;position:relative}
 .doc-ico::after{content:"";position:absolute;top:-1px;right:-1px;width:10px;height:10px;background:var(--linen);border-left:1px solid var(--line2);border-bottom:1px solid var(--line2)}
 .toggle{width:36px;height:20px;border-radius:999px;background:var(--line2);position:relative;transition:background .2s;flex:none;cursor:pointer}
@@ -5815,7 +5816,7 @@ Le dossier complet (plans, certificat CECB®, extrait du registre foncier) est �
           <dl class="dl"><dt>Bail</dt><dd>${esc(l.no)}</dd><dt>Échéance</dt><dd>${esc(BO.date(r.due))}</dd><dt>Dernier paiement</dt><dd>${r.paidAt ? esc(BO.date(r.paidAt)) : '—'}</dd><dt>Composition</dt><dd>${chf(l.rent)} loyer net + ${chf(l.charges)} acompte de charges</dd></dl>
           <h2 class="sec mt2">Relances</h2>${(r.reminders || []).length ? `<div class="tl">${r.reminders.map(x => `<div class="ti"><b>${esc(RLV[Math.min(3, x.level)] || 'Rappel ' + x.level)}</b><small>${esc(BO.date(x.at))}${x.level >= 3 ? ' · délai de 30 jours (art. 257d CO)' : ''}</small></div>`).join('')}</div>` : '<div class="muted sm-t">Aucune relance envoyée.</div>'}
           <h2 class="sec mt2">Historique du bail</h2><div class="row">${BO.lgRentDots(l.id)}<span class="sp"></span><span class="xs-t muted">solde total ${chf(balanceOf(l.id))}</span></div>
-          <div class="qr-prev mt"><div class="row" style="align-items:flex-start;gap:18px"><div class="ger-qr">${UI.icon('qr', 70)}</div><div class="xs-t" style="line-height:1.7"><b>Section paiement · QR-facture</b><br>Compte / payable à : ${esc(co.qriban)}<br>${esc(co.name)}, ${esc(co.npa + ' ' + co.city)}<br>Référence : ${esc(String(VX.util.hash(r.id)).padStart(10, '0').slice(0, 10).replace(/(\d{2})(\d{5})(\d{3})/, '$1 $2 $3'))}<br>Montant : <b>${esc(VX.util.chf2(r.amount - r.paid || r.amount))}</b></div></div></div>`;
+          <div class="qr-prev mt"><span class="qr-prev-l">Aperçu</span><div class="row" style="align-items:flex-start;gap:18px"><div class="ger-qr">${UI.icon('qr', 70)}</div><div class="xs-t" style="line-height:1.7"><b>Section paiement · QR-facture</b><br>Compte / payable à : ${esc(co.qriban)}<br>${esc(co.name)}, ${esc(co.npa + ' ' + co.city)}<br>Référence : ${esc(String(VX.util.hash(r.id)).padStart(10, '0').slice(0, 10).replace(/(\d{2})(\d{5})(\d{3})/, '$1 $2 $3'))}<br>Montant : <b>${esc(VX.util.chf2(r.amount - r.paid || r.amount))}</b></div></div></div>`;
       },
       foot: () => { const r = R(); return r.paid < r.amount ? `${remindBtn(r, '')}<span class="sp"></span><button class="btn pri" data-pay="${r.id}">${UI.icon('coins', 15)}Encaisser</button>` : '<span class="chip green">Loyer soldé</span>'; },
       onMount: d => bindRentActions(d) });
@@ -6816,7 +6817,7 @@ Le dossier complet (plans, certificat CECB®, extrait du registre foncier) est �
       <table class="tbl cp-lines"><thead><tr><th>Désignation</th><th class="num">Montant HT</th></tr></thead><tbody><tr><td><div class="t1">${esc(i.label)}</div><div class="t2">${i.auto === 'gerance' ? esc(U.num(VX.S.company.rates.gerance, 1) + ' % des loyers encaissés en ' + U.fmtMonth(i.month)) : esc(i.kind)}</div></td><td class="num">${chf2(ht(i))}</td></tr></tbody>
         <tfoot><tr><td>Sous-total HT</td><td class="num">${chf2(ht(i))}</td></tr><tr><td>TVA ${U.num(rate() * 100, 1)} %</td><td class="num">${chf2(tva(i))}</td></tr><tr class="cp-tot"><td>Total TTC</td><td class="num">${chf2(ttc(i))}</td></tr></tfoot></table>
       <p class="xs-t muted" style="margin:14px 0 22px;line-height:1.6">Payable à ${U.diffDays(i.date, i.due)} jours net au moyen de la QR-facture ci-dessous. ${esc(co.bank)} · IBAN ${esc(co.iban)}. Merci de votre confiance.</p>
-      <div class="qr-prev cp-qrbill">
+      <div class="qr-prev cp-qrbill"><span class="qr-prev-l">Aperçu</span>
         <div class="cp-rec"><h4>Récépissé</h4><div class="cp-q-h">Compte / Payable à</div><div class="cp-q-s">${esc(co.qriban)}</div>${qrAddr(cred, true)}<div class="cp-q-h">Référence</div><div class="cp-q-s">${esc(ref)}</div><div class="cp-q-h">Payable par</div>${qrAddr(d, true)}
           <div class="cp-amt"><div><div class="cp-q-h">Monnaie</div><div class="cp-q-s">CHF</div></div><div><div class="cp-q-h">Montant</div><div class="cp-q-s">${qrAmount(ttc(i))}</div></div></div><div class="cp-q-h r-al" style="margin-top:auto">Point de dépôt</div></div>
         <div class="cp-pay"><div class="cp-pay-l"><h4>Section paiement</h4>${qrSvg(i.no + ref)}<div class="cp-amt"><div><div class="cp-q-h">Monnaie</div><div class="cp-q-v">CHF</div></div><div><div class="cp-q-h">Montant</div><div class="cp-q-v">${qrAmount(ttc(i))}</div></div></div></div>

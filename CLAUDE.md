@@ -106,6 +106,7 @@ Consecuencias al tocar el código:
 
 - Los estados en francés (`'À vendre'`, `'Acceptée'`…) son a la vez claves de la lógica. No los traduzcas en el código: se traducen solos al mostrarse.
 - Si el código *recorta* o *transforma* un texto antes de mostrarlo (por ejemplo `.slice(0, 7)`), tradúcelo primero con `I18N.tr(texto)`. Si no, el recorte ya no coincide con ninguna clave.
+- El texto que pone el CSS con `content:` no se traduce, porque el traductor solo ve el DOM. Ponlo en un elemento HTML, como la etiqueta `.qr-prev-l` («Aperçu») de las QR-facturas.
 - Las fechas usan `I18N.locale` (`fr-CH`, `en-GB` o `es-419`, el código de español latinoamericano). Los importes y números siguen en `fr-CH` a propósito, con el formato suizo `CHF 1’234,50`.
 - Las variables de las plantillas de documentos (`{bien.nom}`, `{montant}`…) no se traducen.
 
