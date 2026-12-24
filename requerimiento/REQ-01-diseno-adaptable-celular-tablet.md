@@ -524,9 +524,15 @@ Estos criterios no se pueden cerrar con emulación:
 
 Estos problemas ya existían en el original y no se corrigieron, para no cambiar el escritorio:
 
-- **El mapa 3D bloquea la página al arrancar, aunque se abra el back-office.** En celular, al abrir `#bo/dashboard`, el mapa tardó entre 15 y 31 s en estar listo según la carga del equipo. Mientras tanto, la página dejó de responder en tramos de hasta 7 s; en la peor medición no respondió hasta los 23 s. Pasa igual en las dos versiones y en francés y en español. Con Three.js bloqueado no hay ningún bloqueo, así que la causa es el mapa. Es la mejora de rendimiento con más impacto. Opciones:
-  - construir la escena solo al entrar al mapa;
-  - tomar las fotos después de que el mapa sea interactivo.
+- **El mapa 3D bloqueaba la página al arrancar, aunque se abriera el back-office.** En celular, al abrir `#bo/dashboard`, el mapa tardaba entre 15 y 31 s en estar listo y la página dejaba de responder en tramos de hasta 7 s. Con Three.js bloqueado no había ningún bloqueo, así que la causa era el mapa.
+
+  **Resuelto después de REQ-01.** El mapa se construye la primera vez que se entra al modo mapa. Al abrir directamente el back-office en celular, la página está lista en 1,3 s y el bloqueo más largo es de 0,02 s. Si la página abre sin hash o en `#map`, el comportamiento no cambia.
+
+  Detalles:
+  - Los enlaces «En el mapa» y la búsqueda global funcionan aunque el mapa no esté construido: cambian al mapa y centran el destino al terminar la carga.
+  - Las fotos 3D de los inmuebles se guardan en IndexedDB. Así, el back-office muestra las de la última visita al mapa.
+  - La primera vez que se abre la aplicación directamente en el back-office, las fotos son ilustraciones hasta que se entra al mapa.
+
 - **Promoción › Venta en 1280 px.** La fila de etiquetas y el botón «Ofertas y ventas» se desbordan 30 px. Por debajo de 1280 px la capa adaptable ya la parte en dos líneas.
 - **Barra de desplazamiento vertical en las pestañas.** Las pestañas (`.tabs`) miden 1 px más que su contenedor. En Windows y Linux se ve una barra de desplazamiento vertical a su derecha, en 8 módulos.
 

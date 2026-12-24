@@ -59,7 +59,7 @@ Los scripts se ejecutan en el orden del documento. Cada `<script>` clásico es u
    - El registro de módulos.
    - La búsqueda global ⌘K y la campana de alertas.
    - `APP.focus(target)`: consulta primero cada función de `APP.focusHandlers` (el mapa registra una). Si ninguna se encarga del objetivo, abre el módulo correspondiente del back-office.
-   - La fototeca. El mapa aporta renders 3D mediante `setPhotos`; si no los hay, se dibuja un marcador de posición en canvas.
+   - La fototeca. El mapa aporta renders 3D mediante `setPhotos`; si no los hay, se dibuja un marcador de posición en canvas. Los renders se guardan en IndexedDB (base `vauclair-photos`), así que al abrir directamente el back-office se muestran los de la última visita al mapa.
 4. **`window.BO`**: el kit de herramientas del back-office.
    - Refresco en vivo y navegación delegada.
    - `BO.table`: tabla ordenable. La forma de su `cfg` está documentada en el comentario `TABLEAU TRIABLE`.
@@ -69,6 +69,9 @@ Los scripts se ejecutan en el orden del documento. Cada `<script>` clásico es u
 6. **`<script>APP.boot();</script>`**
 7. **La capa adaptable** (cabecera `VAUCLAIR — adaptatif : téléphone et tablette (REQ-01)`): define `APP.lite` y agrega los controles para celular y tablet. Ver «Diseño adaptable».
 8. **`<script type="module">`**: el mapa 3D. Es la salida minificada de un bundler: una línea de ~140 KB más líneas de continuación de template literals. Su código fuente no existe en ningún lugar: el HTML viene de un pack de demos de terceros que solo incluye la salida de esbuild, sin fuentes ni source map. No lo busques; ahí solo conviene hacer correcciones pequeñas y puntuales. Se comunica con el resto de la aplicación únicamente a través de `VX` (lee `VX.S`, llama a acciones y escucha eventos) y de `APP` (`focusHandlers`, `onMode`, `open`, `setPhotos`).
+   - **Se construye la primera vez que se entra al modo mapa**, no al cargar la página: al final del módulo, `__mxGo()` llama a `vi()` (la construcción de la escena y la sesión de fotos). Si la página abre en `#bo/…`, el back-office no espera al mapa.
+   - Mientras el mapa no está listo (`be` es falso), su `focusHandler` acepta los destinos `property`, `employee`, `visit`, `village` y `room`: cambia al modo mapa y guarda el destino en `__mxPend`, que se centra al terminar la carga. Los atajos de teclado se ignoran hasta entonces.
+   - Para saber si ya se construyó: `Object.keys(VXMAP.G.props).length > 0`.
 
 Cada script empieza con un comentario de cabecera (`VAUCLAIR — …`; el de `VX` es `VAUCLAIR IMMOBILIER SA — …`) que indica qué cubre. Busca `VAUCLAIR` para orientarte; los números de línea cambian.
 
