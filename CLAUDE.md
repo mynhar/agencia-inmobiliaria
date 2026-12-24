@@ -65,6 +65,7 @@ Los scripts se ejecutan en el orden del documento. Cada `<script>` clásico es u
    - `BO.table`: tabla ordenable. La forma de su `cfg` está documentada en el comentario `TABLEAU TRIABLE`.
    - `BO.formHtml`, `BO.formRead`, `BO.formModal`: formularios. La especificación de `field` está documentada en el comentario `FORMULAIRES`.
    - También `BO.drawer`, `BO.confirm`, `BO.compose` (correos prerredactados), `BO.signature`, `BO.planSvg` y utilidades de CSV, descarga y formato.
+   - La impresión de documentos: `BO.printPage`, `BO.lgPrint` y `BO.printWindow` (ver «Impresión»).
 5. **Módulos del back-office**: un script por módulo, entre `<!-- BO-MODULES:START -->` y `<!-- BO-MODULES:END -->`. Cada script termina con `APP.register({ id, label, icon, group, order, render(el, params), badge() })`.
 6. **`<script>APP.boot();</script>`**
 7. **La capa adaptable** (cabecera `VAUCLAIR — adaptatif : téléphone et tablette (REQ-01)`): define `APP.lite` y agrega los controles para celular y tablet. Ver «Diseño adaptable».
@@ -98,7 +99,7 @@ La interfaz se muestra en francés, inglés o español. El español es **latinoa
 **El código sigue escribiendo en francés.** No hay llamadas a una función de traducción repartidas por el código. `i18n/i18n.js` traduce lo que se *muestra*:
 
 - Un `MutationObserver` traduce nodos de texto y los atributos `title`, `placeholder`, `aria-label`, `alt`, `data-tip` y `label`.
-- Se interceptan los textos de canvas (`fillText`/`strokeText`/`measureText`), usados por los letreros y planos del mapa 3D; `document.write`, usado por las ventanas de impresión; y `alert`/`confirm`/`prompt`.
+- Se interceptan los textos de canvas (`fillText`/`strokeText`/`measureText`), usados por los letreros y planos del mapa 3D; `document.write` del documento principal; y `alert`/`confirm`/`prompt`. Las páginas de impresión no pasan por ese `document.write`: las traduce `BO.printPage` (ver «Impresión»).
 - Los nodos dentro de `script`, `style`, `textarea`, `code`, `pre` y `kbd` se ignoran, igual que cualquier elemento con `translate="no"` o `.notranslate`.
 
 Consecuencias al tocar el código:
@@ -152,11 +153,17 @@ Especificado en `requerimiento/REQ-01-diseno-adaptable-celular-tablet.md`. La re
 - Cuidado con la especificidad: reglas originales como `.mx-nav button{display:grid}` ganan a una clase sola, así que el `display:none` por defecto necesita un selector más específico (`.mx-nav .ad-mx-help`).
 - Para comprobar que el escritorio no cambió, compara los rectángulos de los elementos de `.topbar`, `.bo-nav`, `#bo-content` y `.mx-ui` contra la versión anterior en 1280, 1366, 1440 y 1920 px.
 
-## Problema conocido: la impresión
+## Impresión
 
-Este archivo se ensambló a partir de un proyecto con varios archivos, y dos rutas de impresión todavía dan por hecho que existen archivos CSS separados:
+Los documentos se imprimen en una página aparte, con las funciones del kit `BO`. Son las facturas, las liquidaciones, los contratos de alquiler, los avisos de fijación del alquiler, las actas de estado del inmueble, las convocatorias y las actas de asamblea.
 
-- `printDoc`, en el módulo de facturación (`compta`), enlaza `css/base.css`, `css/bo.css` y `css/bo-orga.css`. Ninguno de esos archivos existe aquí.
-- `BO.lgPrint` no está en el kit `BO`: lo define el script del módulo de alquiler (`location`) con `BO.lgPrint = BO.lgPrint || …`. El módulo de gérance lo reutiliza: si se quita el módulo de alquiler, gérance se queda sin impresión. Esta función solo copia las etiquetas `<link rel="stylesheet">`, que aquí son únicamente las de Google Fonts. No copia los bloques `<style>` en línea.
+- `BO.printPage(título, html, css)` arma el documento completo:
+  - copia los bloques `<style>` en línea sin sus secciones `ADAPTATIF (REQ-01)`, que son para pantalla: el ancho de una hoja A4 activaría las reglas de tablet;
+  - enlaza Google Fonts;
+  - traduce el resultado con `I18N.html`. Hace falta porque un iframe o una ventana nueva tienen su propio `document.write`, que el interceptor de i18n no alcanza.
+- `BO.lgPrint(título, html)` imprime en un iframe oculto. Lo usan alquiler y gérance. El iframe queda en la página hasta la impresión siguiente, porque quitarlo enseguida cortaría la impresión en el celular.
+- `BO.printWindow(título, html, css)` imprime en una ventana nueva. Lo usa facturación (`printDoc`) para las facturas y las liquidaciones a propietarios. Si el navegador bloquea la ventana, muestra un aviso.
+- Las dos esperan a que carguen la página y las fuentes, 3 s como máximo, antes de llamar a `print()`.
+- El mandato de corretaje (`mandats`) y el folleto de un inmueble (`biens`) imprimen la página principal con `window.print()`. El mandato oculta el resto de la página con la clase `body.mand-printing` y sus reglas `@media print`. El folleto no tiene reglas de impresión propias: sale con la barra de título y los botones del modal.
 
-Como resultado, las facturas, los contratos de alquiler y los demás documentos impresos salen sin los estilos de la aplicación. Para arreglarlo hay que inyectar el CSS en línea correspondiente en la ventana de impresión.
+Para probar la impresión con Playwright, reemplaza `print` en la ventana o el iframe antes de que se llame. El diálogo real de impresión bloquea la página.

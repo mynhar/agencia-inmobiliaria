@@ -3095,6 +3095,57 @@ h2.sec .r{margin-left:auto;display:flex;gap:6px;font-family:var(--font)}
   BO.csv = rows => '﻿' + rows.map(r => r.map(v => { const s = v == null ? '' : String(v); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';')).join('\r\n');
   BO.copy = text => { try { navigator.clipboard.writeText(text); UI.toast('Copié', 'Le texte est dans le presse-papiers.', 'ok', 'check'); } catch (e) { UI.toast('Copie impossible', 'Sélectionnez le texte manuellement.', 'warn'); } };
 
+  /* ---------- impression ----------
+     Les documents (factures, décomptes, baux, avis, états des lieux, PV…) s'impriment
+     dans une page à part : iframe cachée (BO.lgPrint) ou fenêtre (BO.printWindow).
+     BO.printPage y recopie les styles de l'application : les blocs <style> en ligne,
+     sans leurs sections ADAPTATIF (REQ-01), pensées pour l'écran, et les feuilles
+     liées (polices). Il traduit aussi le document dans la langue affichée : la page
+     d'impression a son propre document.write, que l'i18n n'intercepte pas.
+     `css` : règles propres au document (marges @page, cadre…). */
+  BO.printCss = () => BO.$$('head > style').map(s => { const t = s.textContent, i = t.indexOf('ADAPTATIF (REQ-01)'); return i < 0 ? t : t.slice(0, t.lastIndexOf('/*', i)); }).join('\n');
+  BO.printPage = (title, html, css = '') => I18N.html('<!doctype html><html lang="fr-CH"><head><meta charset="utf-8"><title>' + esc(title) + '</title>'
+    + BO.$$('link[rel="stylesheet"]').map(l => `<link rel="stylesheet" href="${esc(l.href)}">`).join('')
+    + '<style>' + BO.printCss() + '</style>'
+    + '<style>html,body{overflow:visible!important;height:auto!important;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+    + 'h1,h2,h3,h4{break-after:avoid}tr,.lg-doc-sig,.cp-qrbill{break-inside:avoid}' + css + '</style>'
+    + '</head><body>' + html + '<\/body></html>');
+  /** lance l'impression une fois la page chargée et les polices prêtes (3 s au plus) */
+  BO.whenPrintable = (w, fn) => {
+    let done = false;
+    const go = () => {
+      if (done) return; done = true;
+      try { void w.document.body.offsetHeight; } catch (e) { /* mise en page forcée : déclenche le chargement des polices */ }
+      const f = w.document.fonts;
+      Promise.race([f && f.ready ? f.ready : Promise.resolve(), new Promise(r => setTimeout(r, 2500))]).then(() => setTimeout(fn, 80));
+    };
+    if (w.document.readyState === 'complete') go(); else w.addEventListener('load', go);
+    setTimeout(go, 3000);
+  };
+  /** impression dans une iframe cachée. Elle reste en place jusqu'à l'impression
+      suivante : la retirer trop tôt couperait l'impression sur téléphone. */
+  let printFrame = null;
+  BO.lgPrint = (title, html) => {
+    if (printFrame) printFrame.remove();
+    const f = printFrame = document.createElement('iframe');
+    f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+    document.body.appendChild(f);
+    const w = f.contentWindow, d = w.document;
+    d.open();
+    d.write(BO.printPage(title, html, 'body{padding:0}.lg-doc{box-shadow:none!important;border:0!important;max-width:none!important}@page{size:A4;margin:16mm}'));
+    d.close();
+    BO.whenPrintable(w, () => { try { w.focus(); w.print(); } catch (e) { window.print(); } });
+  };
+  /** impression dans une nouvelle fenêtre (factures, décomptes) */
+  BO.printWindow = (title, html, css = '') => {
+    const w = window.open('', '_blank');
+    if (!w) { UI.toast('Impression bloquée', 'Autorisez les fenêtres surgissantes pour imprimer.', 'warn', 'print'); return; }
+    w.document.write(BO.printPage(title, html, css));
+    w.document.close();
+    BO.whenPrintable(w, () => w.print());
+  };
+
   /* ==========================================================================
      SYNCHRONISATION LIVE
      ========================================================================== */
@@ -4998,18 +5049,6 @@ Le dossier complet (plans, certificat CECB®, extrait du registre foncier) est �
   const fmtCH = s => s ? U.parse(s).toLocaleDateString(I18N.locale, { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
   const years = (from, to = today()) => Math.max(0, diffDays(from, to) / 365.25);
 
-  /** impression d'un document HTML (iframe isolée, styles de l'application) */
-  BO.lgPrint = BO.lgPrint || function (title, html) {
-    const f = document.createElement('iframe');
-    f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
-    document.body.appendChild(f);
-    const d = f.contentWindow.document;
-    const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(l => `<link rel="stylesheet" href="${l.href}">`).join('');
-    d.open();
-    d.write(`<!doctype html><html lang="fr-CH"><head><meta charset="utf-8"><title>${esc(title)}</title>${links}<style>html,body{overflow:visible!important;height:auto!important;background:#fff!important}body{padding:0}.lg-doc{box-shadow:none!important;border:0!important;max-width:none!important}@page{size:A4;margin:16mm}</style></head><body>${html}<\/body></html>`);
-    d.close();
-    setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { window.print(); } setTimeout(() => f.remove(), 1500); }, 450);
-  };
   /** en-tête de document Vauclair */
   BO.lgDocHead = BO.lgDocHead || ((kicker, title, sub) => { const co = VX.S.company; return `<div class="lg-doc-h"><div class="row" style="gap:12px">${UI.logo(40)}<div><div class="lg-doc-co">${esc(co.name)}</div><div class="xs-t muted">${esc(co.address)} · ${esc(co.npa + ' ' + co.city)} · ${esc(co.phone)} · ${esc(co.web)}</div></div></div><div class="lg-doc-k">${esc(kicker)}</div></div><h1 class="lg-doc-t">${title}</h1>${sub ? `<div class="lg-doc-s">${sub}</div>` : ''}`; });
   /** pastilles d'historique de loyers (6 mois) */
@@ -5853,7 +5892,7 @@ Le dossier complet (plans, certificat CECB®, extrait du registre foncier) est �
     const al = allocation(p, s), html = stmtHtml(p, s, al);
     UI.modal({ title: 'Décomptes individuels · ' + esc(p.name), wide: true, body: `<div class="g" style="gap:22px">${html || BO.empty('invoice', 'Aucun locataire concerné', '', '', true)}</div>`,
       foot: `<button class="btn" data-close>Fermer</button><button class="btn" data-pr>${UI.icon('print', 15)}Imprimer</button>${s.status === 'Envoyé' ? '' : `<button class="btn pri" data-sd>${UI.icon('send', 15)}Envoyer</button>`}`,
-      onMount: (el, close) => { el.querySelector('[data-pr]').addEventListener('click', () => (BO.lgPrint || (() => window.print()))('Décomptes ' + p.name, html)); const b = el.querySelector('[data-sd]'); if (b) b.addEventListener('click', () => { close(); s.status = 'Envoyé'; s.sentAt = today(); VX.log('Décomptes de charges envoyés · ' + p.name, 'gerance'); saveStmt(p, s); UI.toast('Décomptes envoyés', p.name, 'ok', 'send'); }); } });
+      onMount: (el, close) => { el.querySelector('[data-pr]').addEventListener('click', () => BO.lgPrint('Décomptes ' + p.name, html)); const b = el.querySelector('[data-sd]'); if (b) b.addEventListener('click', () => { close(); s.status = 'Envoyé'; s.sentAt = today(); VX.log('Décomptes de charges envoyés · ' + p.name, 'gerance'); saveStmt(p, s); UI.toast('Décomptes envoyés', p.name, 'ok', 'send'); }); } });
   }
 
   /* ==========================================================================
@@ -6617,11 +6656,7 @@ Le dossier complet (plans, certificat CECB®, extrait du registre foncier) est �
   }
   const letterhead = () => { const co = VX.S.company; return `<div class="cp-lh"><div class="row" style="gap:12px">${UI.logo(42)}<div><div class="serif" style="font-size:24px;font-weight:600;line-height:1">${esc(co.name)}</div><div class="xs-t muted" style="letter-spacing:.18em;text-transform:uppercase;margin-top:4px">${esc(co.tagline || '')}</div></div></div><div class="xs-t muted r-al" style="line-height:1.6">${esc(co.address)} · ${esc(co.npa)} ${esc(co.city)}<br>${esc(co.phone)} · ${esc(co.email)}<br>IDE ${esc(co.ide)} · ${esc(co.tva)}</div></div>`; };
   function printDoc(title, html) {
-    const w = window.open('', '_blank');
-    if (!w) { UI.toast('Impression bloquée', 'Autorisez les fenêtres surgissantes pour imprimer.', 'warn', 'print'); return; }
-    const base = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');
-    w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc(title)}</title><link rel="stylesheet" href="${base}css/base.css"><link rel="stylesheet" href="${base}css/bo.css"><link rel="stylesheet" href="${base}css/bo-orga.css"><style>html,body{overflow:auto;height:auto;background:#fff}body{padding:24px}</style></head><body>${html}<script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script><\/body></html>`);
-    w.document.close();
+    BO.printWindow(title, html, '.cp-doc{box-shadow:none!important;border:0!important;border-radius:0!important;padding:30px 0 0!important}.cp-ap{top:0!important;right:0!important}@page{size:A4;margin:14mm}');
   }
   const months6 = () => { const ms = [...new Set(VX.S.rents.map(r => r.month))].sort(); return ms.slice(-6); };
   const prevMonth = () => U.monthKey(U.addMonths(today().slice(0, 7) + '-01', -1));

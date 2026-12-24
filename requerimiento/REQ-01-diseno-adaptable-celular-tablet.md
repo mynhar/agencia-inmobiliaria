@@ -99,7 +99,7 @@ Las fechas son relativas al día actual. Los datos se regeneran una vez al día,
 - **Mapa 3D minificado:** el mapa es código minificado de terceros y su código fuente no existe. Cambiar su comportamiento es costoso. Su interfaz, en cambio, sí se puede ajustar con CSS, porque usa clases `.mx-*`.
 - **Idiomas:** el código y los datos están en francés y la traducción al inglés y al español se aplica al mostrar la pantalla. Todo texto nuevo necesita su entrada en `i18n/diccionario.js`.
 - **Formatos suizos:** importes en CHF, IVA del 8,1 %, QR-factura y normas locales.
-- **Impresión sin estilos:** los documentos impresos (facturas, contratos) salen sin los estilos de la aplicación. Es un problema conocido y queda fuera de este requerimiento.
+- **Impresión sin estilos:** los documentos impresos (facturas, contratos) salen sin los estilos de la aplicación. Es un problema conocido y queda fuera de este requerimiento. *Resuelto después de REQ-01; ver 4.6.*
 
 ### 2.8 Glosario breve
 
@@ -532,6 +532,10 @@ Estos problemas ya existían en el original y no se corrigieron, para no cambiar
   - Los enlaces «En el mapa» y la búsqueda global funcionan aunque el mapa no esté construido: cambian al mapa y centran el destino al terminar la carga.
   - Las fotos 3D de los inmuebles se guardan en IndexedDB. Así, el back-office muestra las de la última visita al mapa.
   - La primera vez que se abre la aplicación directamente en el back-office, las fotos son ilustraciones hasta que se entra al mapa.
+
+- **Los documentos se imprimían sin estilos y sin traducir.** Las facturas, los contratos de alquiler y los demás documentos salían sin los estilos de la aplicación. En inglés o español salían además en francés.
+
+  **Resuelto después de REQ-01.** La página de impresión recibe los estilos de la aplicación sin las reglas adaptables, que son para pantalla. Así, un contrato impreso desde el celular sale igual que desde el escritorio. El documento se traduce al idioma activo y se imprime cuando las fuentes ya cargaron.
 
 - **Promoción › Venta en 1280 px.** La fila de etiquetas y el botón «Ofertas y ventas» se desbordan 30 px. Por debajo de 1280 px la capa adaptable ya la parte en dos líneas.
 - **Barra de desplazamiento vertical en las pestañas.** Las pestañas (`.tabs`) miden 1 px más que su contenedor. En Windows y Linux se ve una barra de desplazamiento vertical a su derecha, en 8 módulos.
